@@ -1,0 +1,25 @@
+# Dependencias
+node_modules/
+
+# Secretos (contraseñas, keys) — nunca subir
+.env
+**/.env
+.env.*
+!.env.example
+
+# Datos de usuarios
+backend/uploads/
+docker/db-init/*.sql
+
+# Scripts de prueba locales (algunos tienen keys escritas)
+backend/scratch_*.js
+backend/check_*.js
+
+# Archivos locales / del editor
+*.log
+*.rar
+.vscode/
+.claude/
+chat_*.md
+Thumbs.db
+desktop.ini

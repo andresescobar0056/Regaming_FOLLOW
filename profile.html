@@ -1,0 +1,1099 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>re:gaming - Perfil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#C8A2FF',
+                        'primary-dark': '#A575EB',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="bubbles.css">
+</head>
+
+<body class="bg-black min-h-screen">
+
+    <div id="bubbles-container"></div>
+
+    <!-- Navegación -->
+    <nav id="main-nav" class="nav-scrolled sticky top-0 z-50 transition-all duration-500">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+
+            <!-- Logo + Nombre -->
+            <div class="flex items-center gap-3">
+                <img id="site-logo" src="image re copia.png" alt="re:gaming Logo"
+                    class="w-10 h-10 object-contain">
+                <a href="index.html" class="logo text-4xl" data-text="Re:gaming">Re:gaming</a>
+            </div>
+
+            <!-- Navegación -->
+            <div class="flex items-center gap-8 text-lg" id="nav-menu"></div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 py-12 relative z-10">
+        <!-- Banner del Perfil -->
+        <div id="profile-banner-container" class="relative w-full h-64 rounded-3xl overflow-hidden mb-10 shadow-2xl border border-white/10 flex items-end">
+            <!-- Capa de imagen de fondo -->
+            <div id="profile-banner-bg" class="absolute inset-0 bg-cover bg-center transition-all duration-700 bg-slate-900" style="background-image: url('image re copia.png');"></div>
+            <!-- Overlay oscuro ultra-premium -->
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-10"></div>
+            
+            <!-- Contenido del banner -->
+            <div class="relative z-20 p-8 w-full flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <h1 id="profile-title" class="text-4xl md:text-5xl font-bold mb-2 text-white drop-shadow-md">Mi Perfil</h1>
+                    <p id="profile-subtitle" class="text-gray-200 drop-shadow-sm font-medium">Gestiona tu cuenta</p>
+                </div>
+                <div id="profile-banner-badge" class="flex items-center gap-2 bg-primary/20 backdrop-blur-md border border-primary/30 px-5 py-2.5 rounded-2xl shadow-lg">
+                    <span class="text-amber-400 text-lg">★</span>
+                    <span id="profile-banner-score" class="text-white font-bold">Score: -- pts</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="profile-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Foto de Perfil -->
+            <div class="lg:col-span-1">
+                <div class="auth-card p-8 text-center">
+                    <div class="relative mx-auto w-40 h-40 mb-6">
+                        <img id="profile-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20150%20150%22%3E%3Crect%20width%3D%22150%22%20height%3D%22150%22%20fill%3D%22%23C8A2FF%22%2F%3E%3C%2Fsvg%3E"
+                            alt="Foto de perfil"
+                            class="w-40 h-40 object-cover rounded-3xl shadow-xl border-4 border-amber-200 dark:border-amber-800">
+
+                        <label for="profile-upload" id="profile-upload-label"
+                            class="absolute bottom-2 right-2 bg-amber-600 hover:bg-amber-700 text-white p-3 rounded-2xl cursor-pointer shadow-lg transition">
+                            <!-- Ícono cámara -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
+                            </svg>
+                        </label>
+                        <input type="file" id="profile-upload" accept="image/*" class="hidden">
+                    </div>
+
+                    <h2 id="profile-username" class="text-3xl font-bold mb-1">Usuario</h2>
+                    <p id="profile-email" class="text-sm sm:text-base text-gray-500 dark:text-gray-400 break-all max-w-full px-2">usuario@email.com</p>
+
+                    <!-- Botón de amistad — solo visible en perfil público, inyectado por JS -->
+                    <div id="friend-action" class="hidden mt-5"></div>
+
+                    <!-- Botón Ver amigos — visible tanto en propio perfil como en público -->
+                    <button id="friends-list-btn"
+                        onclick="openFriendsModal()"
+                        class="hidden mt-3 w-full py-2 px-4 rounded-2xl text-sm font-semibold
+                               border border-white/10 text-gray-400
+                               hover:border-[#C8A2FF]/40 hover:text-[#C8A2FF]
+                               transition-all duration-200 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/>
+                        </svg>
+                        <span id="friends-list-btn-label">Amigos</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Configuraciones -->
+            <div id="edit-profile-section" class="lg:col-span-2 space-y-8">
+
+                <!-- ── Conexión de Steam ────────────────────────────────────── -->
+                <div class="auth-card p-8" id="steam-section">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-11 h-11 rounded-xl bg-[#171a21] flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 fill-white" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.497 1.009 2.452-.397.957-1.497 1.41-2.454 1.015zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.252 0-2.265-1.014-2.265-2.265z"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-semibold leading-tight">Cuenta de Steam</h3>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Vincula tu Steam para importar tu biblioteca automáticamente.</p>
+                        </div>
+                    </div>
+
+                    <!-- Perfil Steam conectado -->
+                    <div id="steam-profile-info" class="hidden mb-5 p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+                        <div class="flex items-center gap-4">
+                            <img id="steam-avatar-img" src="" alt="Avatar Steam" class="w-12 h-12 rounded-xl object-cover border border-white/10 flex-shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-white font-bold truncate" id="steam-display-name">—</p>
+                                <p class="text-[#C8A2FF] text-xs font-semibold flex items-center gap-1.5 mt-0.5">
+                                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_6px_#22c55e]"></span>
+                                    Cuenta de Steam vinculada
+                                </p>
+                            </div>
+                            <p id="steam-sync-date" class="text-gray-500 text-xs ml-auto shrink-0 text-right"></p>
+                        </div>
+                    </div>
+
+                    <!-- Aviso perfil privado -->
+                    <div id="steam-private-warning" class="hidden mb-4 flex items-start gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-300 text-sm leading-snug">
+                        <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                        <span>La biblioteca de Steam es <strong>privada</strong>. Para sincronizar, accede a <strong>Steam › Configuración › Privacidad</strong> y cambia <strong>"Detalles del juego"</strong> a <strong>Público</strong>.</span>
+                    </div>
+
+                    <!-- Resultado de sincronización -->
+                    <div id="steam-sync-result" class="hidden mb-4 p-3 rounded-xl text-sm font-medium leading-snug"></div>
+
+                    <!-- Botones (se inyectan por JS) -->
+                    <div id="steam-btn-group" class="flex flex-col sm:flex-row gap-3"></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Mis Juegos (Oculta por defecto) -->
+        <section id="my-list-section" class="mt-16 hidden transition-all duration-500 opacity-0 transform -translate-y-4">
+            <div class="flex justify-between items-center mb-8">
+                <h2 id="list-section-title" class="text-3xl font-bold flex items-center gap-3" style="color: var(--primary);">
+                    Mis Juegos
+                </h2>
+            </div>
+            <div id="my-list-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                <!-- Se inyectan los juegos de la lista desde main.js -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ── Modal Lista de Amigos ──────────────────────────────────── -->
+    <div id="friends-modal-overlay"
+         class="fixed inset-0 z-[200] flex items-center justify-center bg-black/75 backdrop-blur-sm
+                opacity-0 pointer-events-none transition-opacity duration-250"
+         onclick="closeFriendsModal(event)">
+        <div id="friends-modal"
+             class="relative w-full max-w-md mx-4 bg-[#0e0e0e] border border-white/10 rounded-3xl
+                    shadow-2xl shadow-black/60 scale-95 transition-transform duration-250
+                    max-h-[80vh] flex flex-col overflow-hidden">
+
+            <!-- Header -->
+            <div class="flex items-center justify-between px-6 py-5 border-b border-white/8 flex-shrink-0">
+                <h3 id="friends-modal-title" class="text-white font-bold text-lg">Amigos</h3>
+                <button onclick="closeFriendsModal()"
+                    class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white
+                           flex items-center justify-center transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div id="friends-modal-body" class="overflow-y-auto flex-1 p-4 space-y-2">
+                <!-- Skeleton de carga -->
+                <div class="space-y-3 animate-pulse px-2 py-1">
+                    <div class="h-14 rounded-2xl bg-white/5"></div>
+                    <div class="h-14 rounded-2xl bg-white/5"></div>
+                    <div class="h-14 rounded-2xl bg-white/5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="modal.js"></script>
+    <script src="main.js"></script>
+    <script>
+        // Declarar inmediatamente la bandera si es perfil público antes de que main.js ejecute syncMyList()
+        (() => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const profileUserId = urlParams.get('id');
+            if (profileUserId) {
+                window.isPublicProfileView = true;
+            }
+        })();
+
+        // Helper function (should ideally be imported from auth.js if loaded globally, but just in case)
+        window.apiFetch = window.apiFetch || async function(endpoint, options = {}) {
+            const token = localStorage.getItem('token');
+            const headers = {
+                'Content-Type': 'application/json',
+                ...options.headers
+            };
+
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            const response = await fetch(endpoint, {
+                ...options,
+                headers
+            });
+
+            if (response.status === 401) {
+                localStorage.clear();
+                window.location.href = 'login.html';
+                throw new Error('Sesión expirada');
+            }
+
+            return response.json();
+        };
+
+        // Verificar login
+        (async () => {
+            if (!localStorage.getItem('isLoggedIn') || !localStorage.getItem('token')) {
+                await showAlert("Debes iniciar sesión para acceder al perfil.");
+                window.location.href = "login.html";
+            }
+        })();
+
+        // Cargar datos del usuario reales desde la BD
+        async function loadUserData() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const profileUserId = urlParams.get('id');
+
+            if (profileUserId) {
+                // MODO PERFIL PÚBLICO
+                try {
+                    const data = await window.apiFetch(`/api/users/${profileUserId}/profile`);
+                    if (data.success && data.profile) {
+                        const profile = data.profile;
+                        
+                        // Actualizar textos e imágenes
+                        document.getElementById('profile-title').textContent = `Perfil de Gamer`;
+                        document.getElementById('profile-subtitle').textContent = `Conoce a ${profile.username}`;
+                        document.getElementById('profile-username').textContent = profile.username;
+                        
+                        // Actualizar Banner
+                        document.getElementById('profile-banner-score').textContent = `Score: ${profile.score} pts`;
+                        if (profile.profile_background) {
+                            document.getElementById('profile-banner-bg').style.backgroundImage = `url('${profile.profile_background}')`;
+                        } else {
+                            document.getElementById('profile-banner-bg').style.backgroundImage = `url('image re copia.png')`;
+                        }
+                        
+                        // Ocultar e-mail y mostrar Score del jugador
+                        const scoreSpan = `<span class="text-primary font-bold text-lg">Score: ${profile.score} pts</span>`;
+                        document.getElementById('profile-email').innerHTML = scoreSpan;
+                        
+                        const avatarUrl = profile.profile_image || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + profile.username;
+                        document.getElementById('profile-image').src = avatarUrl;
+                        
+                        // Ocultar controles de edición
+                        document.getElementById('edit-profile-section').classList.add('hidden');
+                        document.getElementById('profile-upload-label').classList.add('hidden');
+
+                        // ── Botón "Amigos" ────────────────────────────────────
+                        _friendsModalUserId   = parseInt(profileUserId, 10);
+                        _friendsModalUsername = profile.username;
+                        const fbtn = document.getElementById('friends-list-btn');
+                        if (fbtn) fbtn.classList.remove('hidden');
+                        
+                        // Centrar la tarjeta del avatar y darle un aspecto premium
+                        const gridElem = document.getElementById('profile-grid');
+                        gridElem.classList.remove('lg:grid-cols-3');
+                        gridElem.classList.add('lg:grid-cols-1', 'max-w-md', 'mx-auto');
+                        
+                        // Renderizar la biblioteca de juegos reales de este usuario
+                        const section = document.getElementById('my-list-section');
+                        const container = document.getElementById('my-list-container');
+                        document.getElementById('list-section-title').innerHTML = `Juegos de ${profile.username}`;
+                        
+                        if (data.games && data.games.length > 0) {
+                            section.classList.remove('hidden');
+                            void section.offsetWidth;
+                            section.classList.remove('opacity-0', '-translate-y-4');
+                            section.classList.add('opacity-100', 'translate-y-0');
+                            
+                            container.innerHTML = data.games.map(game => {
+                                const releaseDate = game.released 
+                                    ? new Date(game.released).toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })
+                                    : 'N/A';
+                                return `
+                                    <div onclick="window.location.href='game-details.html?id='+encodeURIComponent(${jsArg(game.game_id)})" class="group cursor-pointer relative flex flex-col bg-[#0f0f0f] text-white rounded-2xl overflow-hidden shadow-lg border border-white/5 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/30">
+                                        <div class="relative w-full aspect-[16/10] sm:aspect-[3/4] overflow-hidden bg-gray-900">
+                                            <div class="absolute inset-0 bg-cover bg-center scale-110 blur-sm opacity-60 brightness-50"
+                                                 style="background-image:url(${jsArg(game.game_image)})" aria-hidden="true"></div>
+                                            <img src="${escapeHtml(game.game_image)}" alt="${escapeHtml(game.game_name)}" class="relative w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 drop-shadow-[0_2px_16px_rgba(0,0,0,0.7)]">
+                                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                            <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 flex items-center gap-1.5 shadow-lg">
+                                                <span class="text-amber-400 text-sm">${(game.rating != null && parseFloat(game.rating) > 0) ? '★' : ''}</span>
+                                                <span class="text-white font-bold text-sm">${(game.rating != null && parseFloat(game.rating) > 0) ? Number(game.rating).toFixed(2) : 'Sin valoraciones'}</span>
+                                            </div>
+                                        </div>
+                                        <div class="p-5 flex flex-col flex-grow">
+                                            <h2 class="text-xl font-bold mb-2 line-clamp-1 text-white" title="${escapeHtml(game.game_name)}">${escapeHtml(game.game_name)}</h2>
+                                            <div class="mt-auto flex items-center justify-between">
+                                                <div class="flex flex-col">
+                                                    <span class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Lanzamiento</span>
+                                                    <span class="text-sm text-gray-300">${releaseDate}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('');
+                        } else {
+                            // Mostrar mensaje de biblioteca vacía
+                            section.classList.remove('hidden');
+                            void section.offsetWidth;
+                            section.classList.remove('opacity-0', '-translate-y-4');
+                            section.classList.add('opacity-100', 'translate-y-0');
+                            container.innerHTML = `<div class="col-span-full text-center py-10 text-gray-500">Este gamer aún no ha añadido ningún juego a su biblioteca.</div>`;
+                        }
+                    } else {
+                        await showAlert(data.message || "Error al cargar el perfil del usuario");
+                    }
+                } catch (err) {
+                    console.error("Error loading public profile", err);
+                    await showAlert("No se pudo cargar el perfil.");
+                }
+            } else {
+                // MODO MI PERFIL (COMPORTAMIENTO ORIGINAL)
+                try {
+                    const data = await window.apiFetch('/api/users/profile');
+                    if (data.success && data.profile) {
+                        const profile = data.profile;
+                        document.getElementById('profile-username').textContent = profile.username;
+                        document.getElementById('profile-email').textContent = profile.email;
+                        
+                        // Actualizar Banner
+                        document.getElementById('profile-banner-score').textContent = `Score: ${profile.score} pts`;
+                        if (profile.profile_background) {
+                            document.getElementById('profile-banner-bg').style.backgroundImage = `url('${profile.profile_background}')`;
+                        } else {
+                            document.getElementById('profile-banner-bg').style.backgroundImage = `url('image re copia.png')`;
+                        }
+                        
+                        const emailElem = document.getElementById('profile-email');
+                        emailElem.innerHTML = `${escapeHtml(profile.email)}<br><span class="text-amber-600 font-bold">Score: ${profile.score} pts</span>`;
+                        
+                        if (profile.profile_image) {
+                            localStorage.setItem('profilePic', profile.profile_image);
+                            document.getElementById('profile-image').src = profile.profile_image;
+                        } else {
+                            const existingPic = localStorage.getItem('profilePic');
+                            document.getElementById('profile-image').src = (existingPic && existingPic !== 'null')
+                                ? existingPic
+                                : window.defaultAvatar(profile.username);
+                        }
+
+                        // ── Botón "Amigos" en perfil propio ──────────────────
+                        _friendsModalUserId   = profile.id ?? parseInt(localStorage.getItem('userId'), 10);
+                        _friendsModalUsername = profile.username;
+                        const myFbtn = document.getElementById('friends-list-btn');
+                        if (myFbtn) myFbtn.classList.remove('hidden');
+
+                        // Sincronizar y renderizar favoritos del usuario autenticado (propio)
+                        const token = localStorage.getItem('token');
+                        const response = await fetch('/api/user-games', {
+                            method: 'GET',
+                            headers: {
+                                'Authorization': `Bearer ${token}`
+                            }
+                        });
+                        const gamesData = await response.json();
+                        if (gamesData.success && gamesData.games) {
+                            const mappedList = gamesData.games.map(g => ({
+                                id: g.game_id.toString(),
+                                name: g.game_name,
+                                image: g.game_image,
+                                rating: g.rating,
+                                released: g.released
+                            }));
+                            localStorage.setItem('myGameList', JSON.stringify(mappedList));
+                            
+                            // Habilitar temporalmente para renderizar el perfil propio
+                            window.isPublicProfileView = false;
+                            window.renderMyList();
+                        }
+                    }
+                } catch (err) {
+                    console.error("Error loading profile", err);
+                }
+            }
+        }
+
+        // Subir y guardar foto de perfil (local por ahora)
+        document.getElementById('profile-upload').addEventListener('change', async function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                await showAlert("Por favor selecciona una imagen válida");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/users/profile-image', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('profile-image').src = data.imageUrl;
+                    localStorage.setItem('profilePic', data.imageUrl);
+                    await showAlert("Foto de perfil actualizada correctamente");
+                } else {
+                    await showAlert(data.message || "Error al subir la imagen");
+                }
+            } catch (err) {
+                console.error(err);
+                await showAlert("Error conectando al servidor");
+            }
+        });
+
+        // Manejar cambio en input de fondo para previsualización — movido a configuracion.html
+        // Guardar fondo en servidor — movido a configuracion.html
+
+        // ────────────────────────────────────────────────────────────
+        //  STEAM — Integración completa
+        // ────────────────────────────────────────────────────────────
+
+        /** Formatea una fecha ISO a "dd MMM yyyy" en español */
+        function fmtDateEs(iso) {
+            if (!iso) return '';
+            return new Date(iso).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        /**
+         * Renderiza los botones de Steam según el estado de conexión.
+         * @param {boolean} connected - Si Steam está vinculado
+         */
+        function renderSteamButtons(connected) {
+            const group = document.getElementById('steam-btn-group');
+            if (!group) return;
+
+            if (connected) {
+                group.innerHTML = `
+                    <button onclick="syncSteamLibrary()" id="steam-sync-btn"
+                        class="flex-1 py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2
+                               bg-[#C8A2FF] text-black hover:bg-[#A575EB] transition-all duration-200 shadow-lg shadow-[#C8A2FF]/20 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                        </svg>
+                        Sincronizar biblioteca
+                    </button>
+                    <button onclick="disconnectSteam()" id="steam-disconnect-btn"
+                        class="px-5 py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2
+                               border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-all duration-200 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                        </svg>
+                        Desvincular
+                    </button>
+                `;
+            } else {
+                group.innerHTML = `
+                    <button onclick="linkSteam()" id="steam-link-btn"
+                        class="flex-1 py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2
+                               bg-[#1b2838] text-white border border-[#4c6b22]/40 hover:bg-[#2a3f5f] hover:border-[#C8A2FF]/40
+                               transition-all duration-200 shadow-lg cursor-pointer">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.497 1.009 2.452-.397.957-1.497 1.41-2.454 1.015zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.252 0-2.265-1.014-2.265-2.265z"/></svg>
+                        Vincular cuenta de Steam
+                    </button>
+                `;
+            }
+        }
+
+        /** Carga el estado de Steam y actualiza la UI */
+        async function loadSteamStatus() {
+            const steamSection = document.getElementById('steam-section');
+            if (!steamSection) return; // Solo en modo "mi perfil"
+
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            try {
+                const res  = await fetch('/api/connections/steam/status', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                const profileInfo = document.getElementById('steam-profile-info');
+                const avatarImg   = document.getElementById('steam-avatar-img');
+                const displayName = document.getElementById('steam-display-name');
+                const syncDate    = document.getElementById('steam-sync-date');
+
+                if (data.connected) {
+                    profileInfo.classList.remove('hidden');
+                    if (data.avatarUrl)  avatarImg.src          = data.avatarUrl;
+                    if (data.username)   displayName.textContent = data.username;
+                    if (data.updatedAt)  syncDate.textContent    = `Última sync: ${fmtDateEs(data.updatedAt)}`;
+                    renderSteamButtons(true);
+                } else {
+                    profileInfo.classList.add('hidden');
+                    renderSteamButtons(false);
+                }
+            } catch (e) {
+                console.warn('loadSteamStatus error:', e);
+                renderSteamButtons(false);
+            }
+        }
+
+        /** Inicia el flujo OAuth de Steam (redirige a Steam OpenID) */
+        async function linkSteam() {
+            const token = localStorage.getItem('token');
+            if (!token) return showAlert('Debes iniciar sesión primero.');
+
+            try {
+                const btn = document.getElementById('steam-link-btn');
+                if (btn) { btn.disabled = true; btn.textContent = 'Redirigiendo…'; }
+
+                const res  = await fetch('/api/connections/steam/auth?from=profile', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                if (data.url) {
+                    window.location.href = data.url;
+                } else {
+                    showAlert('Error obteniendo la URL de Steam. Inténtalo de nuevo.');
+                    if (btn) { btn.disabled = false; btn.textContent = 'Vincular cuenta de Steam'; }
+                }
+            } catch (e) {
+                console.error('linkSteam error:', e);
+                showAlert('Error conectando con Steam.');
+            }
+        }
+
+        /** Sincroniza la biblioteca de Steam con la BD */
+        async function syncSteamLibrary() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            const btn        = document.getElementById('steam-sync-btn');
+            const resultEl   = document.getElementById('steam-sync-result');
+            const privateWarn = document.getElementById('steam-private-warning');
+
+            // Estado de carga
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg> Sincronizando…`;
+            }
+            if (privateWarn) privateWarn.classList.add('hidden');
+            if (resultEl)    resultEl.classList.add('hidden');
+
+            try {
+                const res  = await fetch('/api/connections/steam/sync', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                if (data.privateProfile) {
+                    // Perfil privado
+                    if (privateWarn) privateWarn.classList.remove('hidden');
+                } else if (data.success) {
+                    // Éxito — mostrar resultado
+                    if (resultEl) {
+                        resultEl.className = 'mb-4 p-3 rounded-xl text-sm font-medium leading-snug bg-green-500/10 border border-green-500/25 text-green-400';
+                        resultEl.textContent = data.message;
+                        resultEl.classList.remove('hidden');
+                    }
+                    // Actualizar fecha de última sync en la UI
+                    const syncDate = document.getElementById('steam-sync-date');
+                    if (syncDate) syncDate.textContent = `Última sync: ${fmtDateEs(new Date().toISOString())}`;
+
+                    // Actualizar avatar/nombre si Steam devolvió player actualizado
+                    if (data.player) {
+                        const avatarImg   = document.getElementById('steam-avatar-img');
+                        const displayName = document.getElementById('steam-display-name');
+                        if (avatarImg && data.player.avatar)  avatarImg.src           = data.player.avatar;
+                        if (displayName && data.player.name)  displayName.textContent  = data.player.name;
+                    }
+
+                    // Recargar la lista de juegos del usuario
+                    if (typeof window.syncMyList === 'function') {
+                        await window.syncMyList();
+                    }
+                } else {
+                    if (resultEl) {
+                        resultEl.className = 'mb-4 p-3 rounded-xl text-sm font-medium leading-snug bg-red-500/10 border border-red-500/25 text-red-400';
+                        resultEl.textContent = data.message || 'Error al sincronizar con Steam.';
+                        resultEl.classList.remove('hidden');
+                    }
+                }
+            } catch (e) {
+                console.error('syncSteamLibrary error:', e);
+                if (resultEl) {
+                    resultEl.className = 'mb-4 p-3 rounded-xl text-sm font-medium leading-snug bg-red-500/10 border border-red-500/25 text-red-400';
+                    resultEl.textContent = 'Error de conexión. Verifica que el servidor esté corriendo.';
+                    resultEl.classList.remove('hidden');
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg> Sincronizar biblioteca`;
+                }
+            }
+        }
+
+        /** Desvincula la cuenta de Steam */
+        async function disconnectSteam() {
+            const confirmed = await showConfirm('¿Deseas desvincular tu cuenta de Steam? Los juegos importados permanecerán en tu biblioteca.');
+            if (!confirmed) return;
+
+            const token = localStorage.getItem('token');
+            try {
+                const res  = await fetch('/api/connections/steam', {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    document.getElementById('steam-profile-info').classList.add('hidden');
+                    document.getElementById('steam-private-warning').classList.add('hidden');
+                    document.getElementById('steam-sync-result').classList.add('hidden');
+                    renderSteamButtons(false);
+                    await showAlert('Cuenta de Steam desvinculada correctamente.');
+                } else {
+                    showAlert(data.message || 'Error al desvincular Steam.');
+                }
+            } catch (e) {
+                console.error('disconnectSteam error:', e);
+                showAlert('Error de conexión al desvincular Steam.');
+            }
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            // Manejar redirect de vuelta desde Steam OAuth
+            const urlParams = new URLSearchParams(window.location.search);
+            const connected = urlParams.get('connected');
+            const error     = urlParams.get('error');
+
+            if (connected === 'steam') {
+                showAlert('¡Cuenta de Steam vinculada correctamente! Ahora puedes sincronizar tu biblioteca.');
+                window.history.replaceState({}, document.title, window.location.pathname);
+            } else if (error) {
+                showAlert(`Error al vincular Steam: ${error.replace(/_/g, ' ')}`);
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+
+            loadUserData().then(() => {
+                // Solo cargar Steam en modo "mi perfil" (sin ?id=...)
+                const profileUserId = new URLSearchParams(window.location.search).get('id');
+                if (!profileUserId) {
+                    loadSteamStatus();
+                } else {
+                    // En perfil público, cargar estado de amistad si el usuario está logueado
+                    if (localStorage.getItem('isLoggedIn') === 'true') {
+                        loadFriendStatus(parseInt(profileUserId, 10));
+                    }
+                }
+            });
+        });
+
+        // ════════════════════════════════════════════════════════════════════
+        //  SISTEMA DE AMIGOS — interfaz pública
+        // ════════════════════════════════════════════════════════════════════
+
+        // Estado en memoria para el perfil que se está viendo
+        const _fs = { state: null, requestId: null, targetId: null };
+
+        /**
+         * Consulta el estado de amistad con el usuario objetivo y renderiza el botón.
+         * Estados posibles:
+         *   'self'     — es el propio perfil del usuario logueado
+         *   'friends'  — ya son amigos
+         *   'sent'     — solicitud enviada por mí, pendiente
+         *   'received' — solicitud recibida, esperando respuesta
+         *   'none'     — sin relación
+         */
+        async function loadFriendStatus(targetId) {
+            const container = document.getElementById('friend-action');
+            if (!container) return;
+
+            const myId = parseInt(localStorage.getItem('userId'), 10);
+            _fs.targetId = targetId;
+
+            // No mostrar botón en el propio perfil
+            if (myId === targetId) return;
+
+            container.classList.remove('hidden');
+            container.innerHTML = `<div class="h-10 w-36 rounded-2xl bg-white/5 animate-pulse mx-auto"></div>`;
+
+            const token = localStorage.getItem('token');
+            if (!token) {
+                renderFriendButton('none');
+                return;
+            }
+
+            try {
+                // Consultar lista de amigos y solicitudes en paralelo
+                const [friendsRes, pendingRes, sentRes] = await Promise.all([
+                    fetch('/api/friends',                 { headers: { Authorization: `Bearer ${token}` } }),
+                    fetch('/api/friends/requests/pending',{ headers: { Authorization: `Bearer ${token}` } }),
+                    fetch('/api/friends/requests/sent',   { headers: { Authorization: `Bearer ${token}` } }),
+                ]);
+
+                const [friendsData, pendingData, sentData] = await Promise.all([
+                    friendsRes.json(), pendingRes.json(), sentRes.json()
+                ]);
+
+                // ¿Ya son amigos?
+                if (friendsData.success) {
+                    const match = (friendsData.friends || []).find(f => f.id === targetId);
+                    if (match) { _fs.state = 'friends'; renderFriendButton('friends'); return; }
+                }
+
+                // ¿Solicitud recibida de ese usuario?
+                if (pendingData.success) {
+                    const match = (pendingData.requests || []).find(r => r.sender_id === targetId);
+                    if (match) {
+                        _fs.state = 'received';
+                        _fs.requestId = match.request_id;
+                        renderFriendButton('received');
+                        return;
+                    }
+                }
+
+                // ¿Solicitud enviada a ese usuario?
+                if (sentData.success) {
+                    const match = (sentData.requests || []).find(r => r.receiver_id === targetId);
+                    if (match) {
+                        _fs.state = 'sent';
+                        _fs.requestId = match.request_id;
+                        renderFriendButton('sent');
+                        return;
+                    }
+                }
+
+                _fs.state = 'none';
+                renderFriendButton('none');
+
+            } catch (e) {
+                console.warn('loadFriendStatus error:', e);
+                renderFriendButton('none');
+            }
+        }
+
+        /** Inyecta el HTML del botón según el estado */
+        function renderFriendButton(state) {
+            const container = document.getElementById('friend-action');
+            if (!container) return;
+
+            const BASE   = 'w-full py-2.5 px-5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer';
+            const PRIMARY = `${BASE} bg-[#C8A2FF] text-black hover:bg-[#A575EB] shadow-lg shadow-[#C8A2FF]/20`;
+            const GHOST   = `${BASE} border border-white/15 text-gray-300 hover:border-[#C8A2FF]/50 hover:text-[#C8A2FF]`;
+            const GREEN   = `${BASE} bg-green-500/10 border border-green-500/30 text-green-400 hover:bg-red-500/10 hover:border-red-500/30 hover:text-red-400`;
+            const AMBER   = `${BASE} bg-amber-500/10 border border-amber-500/30 text-amber-300`;
+
+            // SVG icons
+            const iconAdd   = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>`;
+            const iconCheck = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>`;
+            const iconX     = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>`;
+            const iconClock = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></svg>`;
+            const iconUsers = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>`;
+
+            switch (state) {
+                case 'none':
+                    container.innerHTML = `
+                        <button onclick="friendAction_send()" class="${PRIMARY}">
+                            ${iconAdd} Agregar amigo
+                        </button>`;
+                    break;
+
+                case 'sent':
+                    container.innerHTML = `
+                        <button onclick="friendAction_cancel()" class="${AMBER}" title="Haz clic para cancelar la solicitud">
+                            ${iconClock} Solicitud enviada
+                        </button>`;
+                    break;
+
+                case 'received':
+                    container.innerHTML = `
+                        <div class="flex flex-col gap-2 w-full">
+                            <p class="text-xs text-gray-400 text-center">Este usuario te envió una solicitud</p>
+                            <div class="flex gap-2">
+                                <button onclick="friendAction_accept()" class="${PRIMARY} flex-1">
+                                    ${iconCheck} Aceptar
+                                </button>
+                                <button onclick="friendAction_reject()" class="${BASE} flex-1 border border-red-500/30 text-red-400 hover:bg-red-500/10">
+                                    ${iconX} Rechazar
+                                </button>
+                            </div>
+                        </div>`;
+                    break;
+
+                case 'friends':
+                    container.innerHTML = `
+                        <button onclick="friendAction_remove()" class="${GREEN}" title="Haz clic para eliminar amigo">
+                            ${iconUsers} Amigos
+                        </button>`;
+                    break;
+
+                default:
+                    container.innerHTML = '';
+            }
+        }
+
+        // ── Acciones del botón ───────────────────────────────────────────────
+
+        async function friendAction_send() {
+            const token = localStorage.getItem('token');
+            setFriendBtnLoading(true);
+            try {
+                const res  = await fetch(`/api/friends/request/${_fs.targetId}`, {
+                    method: 'POST', headers: { Authorization: `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    _fs.state = 'sent';
+                    _fs.requestId = data.requestId;
+                    renderFriendButton('sent');
+                } else {
+                    showAlert(data.message || 'Error al enviar solicitud.');
+                    setFriendBtnLoading(false);
+                }
+            } catch { showAlert('Error de conexión.'); setFriendBtnLoading(false); }
+        }
+
+        async function friendAction_cancel() {
+            const confirmed = await showConfirm('¿Cancelar la solicitud de amistad?');
+            if (!confirmed) return;
+            const token = localStorage.getItem('token');
+            setFriendBtnLoading(true);
+            try {
+                const res  = await fetch(`/api/friends/request/${_fs.requestId}`, {
+                    method: 'DELETE', headers: { Authorization: `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (data.success) { _fs.state = 'none'; _fs.requestId = null; renderFriendButton('none'); }
+                else { showAlert(data.message || 'Error al cancelar.'); setFriendBtnLoading(false); }
+            } catch { showAlert('Error de conexión.'); setFriendBtnLoading(false); }
+        }
+
+        async function friendAction_accept() {
+            const token = localStorage.getItem('token');
+            setFriendBtnLoading(true);
+            try {
+                const res  = await fetch(`/api/friends/accept/${_fs.requestId}`, {
+                    method: 'POST', headers: { Authorization: `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (data.success) { _fs.state = 'friends'; _fs.requestId = null; renderFriendButton('friends'); }
+                else { showAlert(data.message || 'Error al aceptar.'); setFriendBtnLoading(false); }
+            } catch { showAlert('Error de conexión.'); setFriendBtnLoading(false); }
+        }
+
+        async function friendAction_reject() {
+            const confirmed = await showConfirm('¿Rechazar la solicitud de amistad?');
+            if (!confirmed) return;
+            const token = localStorage.getItem('token');
+            setFriendBtnLoading(true);
+            try {
+                const res  = await fetch(`/api/friends/reject/${_fs.requestId}`, {
+                    method: 'POST', headers: { Authorization: `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (data.success) { _fs.state = 'none'; _fs.requestId = null; renderFriendButton('none'); }
+                else { showAlert(data.message || 'Error al rechazar.'); setFriendBtnLoading(false); }
+            } catch { showAlert('Error de conexión.'); setFriendBtnLoading(false); }
+        }
+
+        async function friendAction_remove() {
+            const confirmed = await showConfirm('¿Eliminar a este usuario de tus amigos?');
+            if (!confirmed) return;
+            const token = localStorage.getItem('token');
+            setFriendBtnLoading(true);
+            try {
+                const res  = await fetch(`/api/friends/${_fs.targetId}`, {
+                    method: 'DELETE', headers: { Authorization: `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (data.success) { _fs.state = 'none'; renderFriendButton('none'); }
+                else { showAlert(data.message || 'Error al eliminar amigo.'); setFriendBtnLoading(false); }
+            } catch { showAlert('Error de conexión.'); setFriendBtnLoading(false); }
+        }
+
+        /** Muestra spinner mientras la acción está en curso */
+        function setFriendBtnLoading(loading) {
+            const container = document.getElementById('friend-action');
+            if (!container) return;
+            if (loading) {
+                container.innerHTML = `
+                    <button disabled class="w-full py-2.5 px-5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 bg-white/5 text-gray-500 cursor-wait">
+                        <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                        </svg>
+                        Procesando…
+                    </button>`;
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════════════
+        //  MODAL DE LISTA DE AMIGOS
+        // ════════════════════════════════════════════════════════════════════
+
+        // ID del usuario cuyo perfil se está viendo (se actualiza en loadUserData)
+        let _friendsModalUserId = null;
+        let _friendsModalUsername = 'Usuario';
+
+        /** Abre el modal y carga la lista de amigos del usuario del perfil */
+        async function openFriendsModal() {
+            const overlay = document.getElementById('friends-modal-overlay');
+            const modal   = document.getElementById('friends-modal');
+            if (!overlay || !modal) return;
+
+            // Mostrar overlay
+            overlay.classList.remove('pointer-events-none', 'opacity-0');
+            overlay.classList.add('opacity-100', 'pointer-events-auto');
+            modal.classList.remove('scale-95');
+            modal.classList.add('scale-100');
+            document.body.style.overflow = 'hidden';
+
+            // Título del modal
+            document.getElementById('friends-modal-title').textContent =
+                `Amigos de ${_friendsModalUsername}`;
+
+            // Skeleton mientras carga
+            document.getElementById('friends-modal-body').innerHTML = `
+                <div class="space-y-3 animate-pulse px-2 py-1">
+                    <div class="h-14 rounded-2xl bg-white/5"></div>
+                    <div class="h-14 rounded-2xl bg-white/5"></div>
+                    <div class="h-14 rounded-2xl bg-white/5"></div>
+                </div>`;
+
+            // Fetch amigos
+            const userId = _friendsModalUserId
+                ?? parseInt(new URLSearchParams(window.location.search).get('id'), 10)
+                ?? parseInt(localStorage.getItem('userId'), 10);
+
+            try {
+                const res  = await fetch(`/api/friends/user/${userId}`);
+                const data = await res.json();
+                renderFriendsModalBody(data.friends || []);
+            } catch (e) {
+                document.getElementById('friends-modal-body').innerHTML = `
+                    <p class="text-center text-gray-500 text-sm py-8">Error al cargar la lista de amigos.</p>`;
+            }
+        }
+
+        /** Cierra el modal */
+        function closeFriendsModal(e) {
+            // Si el clic fue dentro del modal, no cerrar
+            if (e && document.getElementById('friends-modal')?.contains(e.target)) return;
+            const overlay = document.getElementById('friends-modal-overlay');
+            const modal   = document.getElementById('friends-modal');
+            if (!overlay) return;
+            overlay.classList.add('pointer-events-none', 'opacity-0');
+            overlay.classList.remove('pointer-events-auto', 'opacity-100');
+            modal.classList.add('scale-95');
+            modal.classList.remove('scale-100');
+            document.body.style.overflow = '';
+        }
+
+        // Cerrar con ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeFriendsModal();
+        });
+
+        /** Renderiza el cuerpo del modal con la lista */
+        function renderFriendsModalBody(friends) {
+            const body = document.getElementById('friends-modal-body');
+            if (!body) return;
+
+            if (!friends.length) {
+                body.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-12 gap-3 text-center">
+                        <svg class="w-12 h-12 text-white/10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/>
+                        </svg>
+                        <p class="text-gray-500 text-sm">Este usuario aún no tiene amigos.</p>
+                    </div>`;
+                return;
+            }
+
+            body.innerHTML = friends.map(f => {
+                const avatar = f.profile_image
+                    ? f.profile_image
+                    : `https://ui-avatars.com/api/?name=${encodeURIComponent(f.username)}&background=C8A2FF&color=000&size=80`;
+                const score = f.score > 0
+                    ? `<span class="text-amber-400 text-xs font-semibold">★ ${f.score.toLocaleString('es-ES')} pts</span>`
+                    : '';
+                return `
+                <div class="flex items-center gap-3 p-3 rounded-2xl
+                            hover:bg-white/[0.04] transition-colors duration-150 group">
+                    <img src="${escapeHtml(avatar)}" alt="${escapeHtml(f.username)}"
+                         class="w-11 h-11 rounded-2xl object-cover border border-white/10 flex-shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-white font-semibold text-sm truncate">${escapeHtml(f.username)}</p>
+                        ${score}
+                    </div>
+                    <a href="profile.html?id=${f.id}"
+                       class="flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold
+                              border border-[#C8A2FF]/30 text-[#C8A2FF]
+                              hover:bg-[#C8A2FF]/10 transition-all duration-150">
+                        Ver perfil
+                    </a>
+                </div>`;
+            }).join('');
+        }
+    </script>
+
+    <!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+    <footer class="mt-24 border-t border-white/10 bg-[#0a0a0a]">
+        <div class="max-w-7xl mx-auto px-6 py-16">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
+                <div class="flex flex-col gap-5">
+                    <div class="flex items-center gap-3">
+                        <img src="image re copia.png" alt="ReGaming Logo" class="w-9 h-9 object-contain rounded-lg">
+                        <span class="logo text-2xl" data-text="Re:gaming">Re:gaming</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed max-w-xs">Descubre, comparte y organiza tu experiencia gamer.</p>
+                    <div class="flex items-center gap-3 mt-1">
+                        <a href="#" aria-label="Twitter/X" class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#C8A2FF] hover:border-[#C8A2FF]/40 hover:bg-[#C8A2FF]/10 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+                        <a href="#" aria-label="Discord"   class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#C8A2FF] hover:border-[#C8A2FF]/40 hover:bg-[#C8A2FF]/10 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a>
+                        <a href="#" aria-label="Twitch"    class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#C8A2FF] hover:border-[#C8A2FF]/40 hover:bg-[#C8A2FF]/10 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg></a>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest">Explorar</h4>
+                    <ul class="flex flex-col gap-3">
+                        <li><a href="index.html"                   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Inicio</a></li>
+                        <li><a href="games.html"                   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Juegos</a></li>
+                        <li><a href="index.html#upcoming-releases" class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Próximos Lanzamientos</a></li>
+                        <li><a href="rankings.html"                class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Rankings</a></li>
+                    </ul>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest">Comunidad</h4>
+                    <ul class="flex flex-col gap-3">
+                        <li><a href="#"               class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Foro</a></li>
+                        <li><a href="clips.html"      class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Clips</a></li>
+                        <li><a href="personas.html"   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Buscar personas</a></li>
+                        <li><a href="mensajes.html"   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Mensajes</a></li>
+                        <li><a href="profile.html"    class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Perfil</a></li>
+                    </ul>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest">Soporte</h4>
+                    <ul class="flex flex-col gap-3">
+                        <li><a href="configuracion.html" class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Configuración</a></li>
+                        <li><a href="#"                  class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Centro de ayuda</a></li>
+                        <li><a href="privacidad.html"    class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Política de privacidad</a></li>
+                        <li><a href="#"                  class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Términos y condiciones</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="text-gray-500 text-xs">© 2026 ReGaming. Todos los derechos reservados.</p>
+                <p class="text-gray-600 text-xs font-mono">v1.0.0</p>
+            </div>
+        </div>
+    </footer>
+    <!-- ══════════════════════════════════════════════════════════════ -->
+
+</body>
+
+</html>

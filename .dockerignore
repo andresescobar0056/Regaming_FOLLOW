@@ -1,0 +1,20 @@
+# Dependencias (se instalan dentro de la imagen)
+node_modules
+backend/node_modules
+
+# Secretos: se pasan en tiempo de ejecución con env_file (docker-compose.yml)
+.env
+**/.env
+
+# Archivos que no deben ir dentro de la imagen
+*.rar
+*.log
+Base de datos
+docker
+backend/uploads
+.git
+.vscode
+.claude
+Dockerfile
+docker-compose.yml
+*.bat

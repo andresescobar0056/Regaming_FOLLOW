@@ -1,0 +1,321 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>re:gaming - Buscar personas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#C8A2FF',
+                        'primary-dark': '#A575EB',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="bubbles.css">
+</head>
+
+<body class="bg-black min-h-screen">
+
+    <div id="bubbles-container"></div>
+
+    <!-- Navegación -->
+    <nav id="main-nav" class="nav-scrolled sticky top-0 z-50 transition-all duration-500">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img id="site-logo" src="image re copia.png" alt="re:gaming Logo"
+                    class="w-10 h-10 object-contain">
+                <a href="index.html" class="logo text-4xl" data-text="Re:gaming">Re:gaming</a>
+            </div>
+            <div class="flex items-center gap-8 text-lg" id="nav-menu"></div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 py-12 relative z-10">
+        <!-- Encabezado -->
+        <div class="mb-8">
+            <h1 class="text-4xl md:text-6xl font-bold mb-3">Buscar personas</h1>
+            <p class="text-lg md:text-2xl text-gray-400">Encuentra jugadores, agrégalos como amigos y chatea con ellos</p>
+        </div>
+
+        <!-- Buscador -->
+        <div class="relative mb-4 max-w-2xl">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+                 class="w-5 h-5 text-gray-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+            </svg>
+            <input id="people-search" type="search" autocomplete="off" maxlength="50"
+                   placeholder="Busca por nombre de usuario…"
+                   class="w-full pl-12 pr-4 py-4 rounded-2xl bg-[#111] border border-white/10 text-white text-base placeholder-gray-500 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 transition">
+        </div>
+        <p id="results-label" class="text-sm text-gray-500 mb-8 min-h-[1.25rem]"></p>
+
+        <!-- Aviso para quien no ha iniciado sesión -->
+        <div id="login-required" class="hidden card p-10 text-center max-w-xl mx-auto">
+            <p class="text-xl font-bold text-white mb-2">Inicia sesión para buscar personas</p>
+            <p class="text-gray-400 mb-6">Necesitas una cuenta para encontrar jugadores y agregarlos como amigos.</p>
+            <a href="login.html" class="btn-primary inline-block px-8 py-3">Iniciar sesión</a>
+        </div>
+
+        <!-- Resultados -->
+        <div id="people-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+        <p id="people-empty" class="hidden text-center text-gray-500 py-16"></p>
+
+        <div class="flex justify-center mt-10">
+            <button id="load-more" class="hidden px-8 py-3 rounded-2xl border border-primary/30 text-primary font-bold hover:bg-primary hover:text-black transition">
+                Ver más personas
+            </button>
+        </div>
+    </main>
+
+    <script src="modal.js"></script>
+    <script src="main.js"></script>
+    <script>
+        // ── Buscar personas ──────────────────────────────────────────────────
+        const token = localStorage.getItem('token');
+        const grid = document.getElementById('people-grid');
+        const input = document.getElementById('people-search');
+        const label = document.getElementById('results-label');
+        const emptyMsg = document.getElementById('people-empty');
+        const loadMoreBtn = document.getElementById('load-more');
+
+        let currentQuery = '';
+        let currentPage = 1;
+        let generation = 0; // descarta respuestas viejas si el usuario sigue escribiendo
+        const people = new Map(); // id -> persona (para actualizar su tarjeta)
+
+        const authHeaders = () => ({ 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' });
+
+        function memberSince(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            return isNaN(d) ? '' : d.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
+        }
+
+        // Botones según la relación con esa persona
+        function actionsHtml(p) {
+            const btn = 'px-3 py-2 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5';
+            switch (p.relation) {
+                case 'friend':
+                    return `
+                        <span class="${btn} flex-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 cursor-default">✓ Amigos</span>
+                        <a href="mensajes.html?chat=${p.id}" class="${btn} flex-1 bg-primary text-black hover:bg-primary-dark">Mensaje</a>`;
+                case 'sent':
+                    return `
+                        <span class="${btn} flex-1 bg-white/5 text-gray-400 border border-white/10 cursor-default">Solicitud enviada</span>
+                        <button onclick="peopleAction(${p.id}, 'cancel')" class="${btn} border border-red-500/30 text-red-400 hover:bg-red-500/10">Cancelar</button>`;
+                case 'received':
+                    return `
+                        <button onclick="peopleAction(${p.id}, 'accept')" class="${btn} flex-1 bg-primary text-black hover:bg-primary-dark">Aceptar</button>
+                        <button onclick="peopleAction(${p.id}, 'reject')" class="${btn} border border-white/10 text-gray-300 hover:bg-white/5">Rechazar</button>`;
+                default:
+                    return `
+                        <button onclick="peopleAction(${p.id}, 'add')" class="${btn} flex-1 bg-primary/15 text-primary border border-primary/30 hover:bg-primary hover:text-black">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                            Agregar amigo
+                        </button>`;
+            }
+        }
+
+        function cardHtml(p) {
+            const avatar = p.profile_image || window.defaultAvatar(p.username);
+            const received = p.relation === 'received'
+                ? '<span class="text-[11px] font-bold text-amber-400">Te envió una solicitud</span>' : '';
+            return `
+                <div id="person-${p.id}" class="card p-5 flex flex-col gap-4 hover:border-primary/30 transition">
+                    <a href="profile.html?id=${p.id}" class="flex items-center gap-4 group min-w-0">
+                        <img src="${escapeHtml(avatar)}" alt="${escapeHtml(p.username)}"
+                             onerror="this.onerror=null;this.src=window.defaultAvatar(${jsArg(p.username)})"
+                             class="w-16 h-16 rounded-2xl object-cover border-2 border-primary/30 group-hover:border-primary transition flex-shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-lg font-bold text-white truncate group-hover:text-primary transition">${escapeHtml(p.username)}</p>
+                            <p class="text-sm text-gray-400">⭐ ${Number(p.score) || 0} pts · ${p.friends_count} amigo${p.friends_count === 1 ? '' : 's'}</p>
+                            ${received || `<p class="text-xs text-gray-500">Miembro desde ${escapeHtml(memberSince(p.member_since))}</p>`}
+                        </div>
+                    </a>
+                    <div class="flex gap-2 mt-auto" id="person-actions-${p.id}">
+                        ${actionsHtml(p)}
+                    </div>
+                </div>`;
+        }
+
+        async function search(query, page = 1) {
+            const gen = ++generation;
+            if (page === 1) {
+                grid.innerHTML = Array.from({ length: 8 }, () =>
+                    '<div class="card p-5 h-36 animate-pulse bg-white/[0.03]"></div>').join('');
+                emptyMsg.classList.add('hidden');
+                loadMoreBtn.classList.add('hidden');
+                people.clear();
+            }
+            label.textContent = query ? `Buscando “${query}”…` : 'Cargando sugerencias…';
+
+            try {
+                const res = await fetch(`/api/users/search?q=${encodeURIComponent(query)}&page=${page}`, { headers: authHeaders() });
+                if (res.status === 401) { showLoginRequired(); return; }
+                const data = await res.json();
+                if (gen !== generation) return; // llegó una búsqueda más nueva
+
+                if (!data.success) throw new Error(data.message || 'Error en la búsqueda');
+                if (page === 1) grid.innerHTML = '';
+
+                data.people.forEach(p => people.set(p.id, p));
+                grid.insertAdjacentHTML('beforeend', data.people.map(cardHtml).join(''));
+
+                currentQuery = query;
+                currentPage = page;
+                loadMoreBtn.classList.toggle('hidden', !data.hasMore);
+
+                const total = people.size;
+                if (!total) {
+                    emptyMsg.textContent = query
+                        ? `No encontramos a nadie llamado “${query}”. Revisa cómo está escrito.`
+                        : 'Todavía no hay otros jugadores registrados.';
+                    emptyMsg.classList.remove('hidden');
+                    label.textContent = '';
+                } else {
+                    label.textContent = query
+                        ? `${total}${data.hasMore ? '+' : ''} resultado${total === 1 ? '' : 's'} para “${query}”`
+                        : 'Sugerencias: jugadores con más puntos';
+                }
+            } catch (err) {
+                if (gen !== generation) return;
+                console.error('Error buscando personas:', err);
+                grid.innerHTML = '';
+                emptyMsg.textContent = 'No se pudo hacer la búsqueda. Inténtalo de nuevo.';
+                emptyMsg.classList.remove('hidden');
+                label.textContent = '';
+            }
+        }
+
+        // Agregar, cancelar, aceptar o rechazar sin recargar la página
+        window.peopleAction = async function (userId, action) {
+            const p = people.get(userId);
+            if (!p) return;
+            const box = document.getElementById(`person-actions-${userId}`);
+            box.querySelectorAll('button').forEach(b => b.disabled = true);
+
+            const calls = {
+                add:    () => fetch(`/api/friends/request/${userId}`, { method: 'POST', headers: authHeaders() }),
+                cancel: () => fetch(`/api/friends/request/${p.request_id}`, { method: 'DELETE', headers: authHeaders() }),
+                accept: () => fetch(`/api/friends/accept/${p.request_id}`, { method: 'POST', headers: authHeaders() }),
+                reject: () => fetch(`/api/friends/reject/${p.request_id}`, { method: 'POST', headers: authHeaders() }),
+            };
+
+            try {
+                const res = await calls[action]();
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || data.success === false) throw new Error(data.message || 'No se pudo completar la acción.');
+
+                if (action === 'add') {
+                    // Si esa persona ya nos había enviado solicitud, el servidor acepta automáticamente
+                    p.relation = /amig/i.test(data.message || '') && !data.requestId ? 'friend' : 'sent';
+                    p.request_id = data.requestId || null;
+                } else if (action === 'accept') {
+                    p.relation = 'friend';
+                    p.friends_count += 1;
+                } else {
+                    p.relation = 'none';
+                    p.request_id = null;
+                }
+                document.getElementById(`person-${userId}`).outerHTML = cardHtml(p);
+            } catch (err) {
+                box.querySelectorAll('button').forEach(b => b.disabled = false);
+                if (window.showAlert) window.showAlert(err.message);
+            }
+        };
+
+        function showLoginRequired() {
+            grid.innerHTML = '';
+            label.textContent = '';
+            input.disabled = true;
+            document.getElementById('login-required').classList.remove('hidden');
+        }
+
+        // Búsqueda mientras se escribe (espera 300 ms a que termine de teclear)
+        let typingTimer;
+        input.addEventListener('input', () => {
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(() => {
+                const q = input.value.trim();
+                const url = q ? `?q=${encodeURIComponent(q)}` : location.pathname;
+                history.replaceState({}, '', url);
+                search(q);
+            }, 300);
+        });
+
+        loadMoreBtn.addEventListener('click', () => search(currentQuery, currentPage + 1));
+
+        // Inicio: si viene ?q= en la dirección, buscar eso; si no, mostrar sugerencias
+        if (!token) {
+            showLoginRequired();
+        } else {
+            const initial = (new URLSearchParams(location.search).get('q') || '').trim();
+            input.value = initial;
+            search(initial);
+        }
+    </script>
+
+    <footer class="mt-24 border-t border-white/10 bg-[#0a0a0a]">
+        <div class="max-w-7xl mx-auto px-6 py-16">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
+                <div class="flex flex-col gap-5">
+                    <div class="flex items-center gap-3">
+                        <img src="image re copia.png" alt="ReGaming Logo" class="w-9 h-9 object-contain rounded-lg">
+                        <span class="logo text-2xl" data-text="Re:gaming">Re:gaming</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed max-w-xs">Descubre, comparte y organiza tu experiencia gamer.</p>
+                    <div class="flex items-center gap-3 mt-1">
+                        <a href="#" aria-label="Twitter/X" class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#C8A2FF] hover:border-[#C8A2FF]/40 hover:bg-[#C8A2FF]/10 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+                        <a href="#" aria-label="Discord"   class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#C8A2FF] hover:border-[#C8A2FF]/40 hover:bg-[#C8A2FF]/10 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a>
+                        <a href="#" aria-label="Twitch"    class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#C8A2FF] hover:border-[#C8A2FF]/40 hover:bg-[#C8A2FF]/10 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg></a>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest">Explorar</h4>
+                    <ul class="flex flex-col gap-3">
+                        <li><a href="index.html"                   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Inicio</a></li>
+                        <li><a href="games.html"                   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Juegos</a></li>
+                        <li><a href="index.html#upcoming-releases" class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Próximos Lanzamientos</a></li>
+                        <li><a href="rankings.html"                class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Rankings</a></li>
+                    </ul>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest">Comunidad</h4>
+                    <ul class="flex flex-col gap-3">
+                        <li><a href="#"               class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Foro</a></li>
+                        <li><a href="clips.html"      class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Clips</a></li>
+                        <li><a href="personas.html"   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Buscar personas</a></li>
+                        <li><a href="mensajes.html"   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Mensajes</a></li>
+                        <li><a href="profile.html"    class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Perfil</a></li>
+                    </ul>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest">Soporte</h4>
+                    <ul class="flex flex-col gap-3">
+                        <li><a href="configuracion.html" class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Configuración</a></li>
+                        <li><a href="#"                  class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Centro de ayuda</a></li>
+                        <li><a href="privacidad.html"    class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Política de privacidad</a></li>
+                        <li><a href="#"                  class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Términos y condiciones</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="text-gray-500 text-xs">© 2026 ReGaming. Todos los derechos reservados.</p>
+                <p class="text-gray-600 text-xs font-mono">v1.0.0</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

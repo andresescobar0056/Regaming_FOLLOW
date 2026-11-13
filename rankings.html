@@ -1,0 +1,356 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>re:gaming - Rankings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#C8A2FF',
+                        'primary-dark': '#A575EB',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="bubbles.css">
+</head>
+
+<body class="bg-black min-h-screen">
+
+    <div id="bubbles-container"></div>
+
+    <!-- Navegación -->
+    <nav id="main-nav" class="nav-scrolled sticky top-0 z-50 transition-all duration-500">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+
+            <!-- Logo + Nombre -->
+            <div class="flex items-center gap-3">
+                <img id="site-logo" src="image re copia.png" alt="re:gaming Logo"
+                    class="w-10 h-10 object-contain">
+                <a href="index.html" class="logo text-4xl" data-text="Re:gaming">Re:gaming</a>
+            </div>
+
+            <!-- Navegación -->
+            <div class="flex items-center gap-8 text-lg" id="nav-menu"></div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 py-12 relative z-10">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4">Rankings</h1>
+            <p class="text-2xl text-gray-600 dark:text-gray-400">Lo mejor según la comunidad re:gaming</p>
+            <div id="cycle-timer-container" class="mt-6 hidden items-center justify-center gap-2 bg-primary/10 border border-primary/20 text-primary px-6 py-3 rounded-2xl font-bold text-lg inline-flex shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+                <span>Nuevo ranking en: <span id="cycle-timer">--</span></span>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="flex flex-wrap gap-4 justify-center mb-10">
+            <button onclick="filterCategory('all')"
+                class="category-btn active px-6 py-3 rounded-2xl font-medium">Todos</button>
+            <button onclick="filterCategory('juegos')"
+                class="category-btn px-6 py-3 rounded-2xl font-medium">Juegos</button>
+            <button onclick="filterCategory('personajes')"
+                class="category-btn px-6 py-3 rounded-2xl font-medium">Personajes</button>
+            <button onclick="filterCategory('estrenos')"
+                class="category-btn px-6 py-3 rounded-2xl font-medium">Estrenos</button>
+            <button onclick="filterCategory('proximos')"
+                class="category-btn px-6 py-3 rounded-2xl font-medium">Más esperados</button>
+        </div>
+        <p class="text-center text-gray-500 text-sm -mt-6 mb-10">Puedes votar una vez por categoría en cada ciclo.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="rankings-container">
+            <!-- Se llenan con JavaScript -->
+        </div>
+    </main>
+
+    <script src="modal.js"></script>
+    <script src="main.js"></script>
+    <script>
+        let sqlRankings = [];
+
+        // Etiqueta y color de cada categoría del ranking
+        const RANKING_CATEGORIES = {
+            juegos:     { label: 'Juego',        color: 'bg-primary/90 text-black' },
+            personajes: { label: 'Personaje',    color: 'bg-amber-400/90 text-black' },
+            estrenos:   { label: 'Estreno',      color: 'bg-emerald-400/90 text-black' },
+            proximos:   { label: 'Más esperado', color: 'bg-sky-400/90 text-black' },
+        };
+        let timerInterval;
+
+        function startTimer(endsAtStr) {
+            if (timerInterval) clearInterval(timerInterval);
+            const container = document.getElementById('cycle-timer-container');
+            const timerSpan = document.getElementById('cycle-timer');
+            
+            if (!endsAtStr) {
+                container.classList.add('hidden');
+                container.classList.remove('inline-flex');
+                return;
+            }
+            
+            container.classList.remove('hidden');
+            container.classList.add('inline-flex');
+
+            const endsAt = new Date(endsAtStr).getTime();
+
+            function update() {
+                const now = new Date().getTime();
+                const distance = endsAt - now;
+
+                if (distance < 0) {
+                    clearInterval(timerInterval);
+                    timerSpan.innerHTML = "¡Actualizando rankings...";
+                    setTimeout(() => {
+                        fetchRankings(); // Refresh automatically
+                    }, 3000);
+                    return;
+                }
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                timerSpan.innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+            }
+
+            update();
+            timerInterval = setInterval(update, 1000);
+        }
+
+        async function fetchRankings() {
+            try {
+                const token = localStorage.getItem('token');
+                const headers = {};
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+                const response = await fetch('/api/rankings', { headers });
+                const data = await response.json();
+                if (data.success) {
+                    sqlRankings = data.items;
+                    window.hasVotedInCycle = data.hasVoted || false;
+                    window.votedItemId = data.votedItemId || null;
+                    window.votedItemIds = data.votedItemIds || (data.votedItemId ? [data.votedItemId] : []);
+                    window.votedCategories = data.votedCategories || [];
+                    filterCategory('all'); // Initialize visual rendering
+                    if (data.cycleEndsAt) {
+                        startTimer(data.cycleEndsAt);
+                    }
+                }
+            } catch (err) {
+                console.error("Error fetching rankings:", err);
+            }
+        }
+
+        async function voteForItem(id) {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                if (window.showAlert) window.showAlert("Debes iniciar sesión para votar.");
+                else alert("Debes iniciar sesión para votar.");
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/rankings/${id}/vote`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (window.showAlert) window.showAlert("¡Voto registrado! +10 puntos añadidos.");
+                    else alert("¡Voto registrado! +10 puntos añadidos.");
+                    await fetchRankings(); // Refresh the list dynamically
+                } else {
+                    if (window.showAlert) window.showAlert(data.error || "Error al votar.");
+                    else alert(data.error || "Error al votar.");
+                }
+            } catch (err) {
+                console.error("Error voting:", err);
+            }
+        }
+
+        function renderRankings(data) {
+            const container = document.getElementById('rankings-container');
+            container.innerHTML = '';
+
+            data.forEach((item, index) => {
+                // Un voto por categoría: ¿ya votó en la categoría de este elemento?
+                const isVoted = (window.votedCategories || []).includes(item.category);
+                const isThisVoted = (window.votedItemIds || []).includes(item.id);
+                
+                let voteButton = '';
+                if (isVoted) {
+                    if (isThisVoted) {
+                        voteButton = `
+                            <button disabled class="w-full py-3 rounded-xl bg-primary/20 text-primary border border-primary/30 font-bold flex items-center justify-center gap-2 cursor-not-allowed shadow-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+                                  <path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" clip-rule="evenodd" />
+                                </svg>
+                                ¡Votaste por este! (+10 pts)
+                            </button>
+                        `;
+                    } else {
+                        voteButton = `
+                            <button disabled class="w-full py-3 rounded-xl bg-gray-100 dark:bg-slate-900 text-gray-400 dark:text-gray-600 font-bold flex items-center justify-center gap-2 cursor-not-allowed shadow-none">
+                                Ya votaste en esta categoría
+                            </button>
+                        `;
+                    }
+                } else {
+                    voteButton = `
+                        <button onclick="voteForItem(${item.id})" class="w-full py-3 rounded-xl border border-primary/30 text-primary hover:bg-primary hover:text-black font-bold transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18" />
+                            </svg>
+                            Votar (+10 pts)
+                        </button>
+                    `;
+                }
+
+                const cat = RANKING_CATEGORIES[item.category] || { label: item.category, color: 'bg-white/10 text-white' };
+                const isCharacter = item.category === 'personajes';
+                const link = item.link || '';
+                const isExternal = /^https?:\/\//i.test(link);
+                const safeLink = isExternal ? /^https:\/\/[a-z]+\.wikipedia\.org\//.test(link) : /^game-details\.html\?id=\d+$/.test(link);
+                const linkHtml = link && safeLink
+                    ? `<a href="${escapeHtml(link)}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''}
+                          class="text-xs font-bold text-primary hover:underline">${isExternal ? 'Ver en Wikipedia ↗' : 'Ver juego →'}</a>`
+                    : '';
+                // Personajes: imagen completa sobre fondo desenfocado (no cortar la cabeza)
+                const imageHtml = isCharacter
+                    ? `<div class="absolute inset-0 bg-cover bg-center scale-110 blur-md opacity-50 brightness-50" style="background-image:url(${jsArg(item.image)})" aria-hidden="true"></div>
+                       <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="relative w-full h-52 object-contain transition-transform duration-500 group-hover:scale-105">`
+                    : `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-52 object-cover transition-transform duration-500 group-hover:scale-110">`;
+
+                const card = `
+                    <div class="card ranking-card overflow-hidden group transition-all hover:shadow-[0_0_25px_rgba(200,162,255,0.15)] hover:-translate-y-2">
+                        <div class="relative overflow-hidden bg-gray-900">
+                            ${imageHtml}
+                            <span class="absolute top-4 right-4 z-10 text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg ${cat.color}">${escapeHtml(cat.label)}</span>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-50 group-hover:opacity-70 transition-opacity"></div>
+                            <div class="absolute top-4 left-4 z-10 bg-black/70 backdrop-blur-md text-white text-3xl font-bold w-12 h-12 flex items-center justify-center rounded-2xl border border-white/10 shadow-lg">
+                                ${index + 1}
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold mb-1 text-gray-900 dark:text-white line-clamp-1" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</h3>
+                            <div class="flex items-center justify-between gap-3 mb-4 min-h-[1.25rem]">
+                                <span class="text-sm text-gray-400 line-clamp-1">${escapeHtml(item.subtitle || '')}</span>
+                                ${linkHtml}
+                            </div>
+                            <div class="flex justify-between items-center mb-6">
+                                <div>
+                                    <span class="text-primary font-bold text-2xl">${item.points}</span>
+                                    <span class="text-gray-500 text-sm font-semibold uppercase tracking-wide"> pts</span>
+                                </div>
+                                <div class="text-xs font-semibold text-gray-500 uppercase tracking-widest bg-gray-100 dark:bg-white/5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/5">
+                                    ${item.votes_count || 0} votos
+                                </div>
+                            </div>
+                            ${voteButton}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function filterCategory(category) {
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active', 'bg-amber-600', 'text-white'));
+            if (event && event.target && event.target.tagName === 'BUTTON') {
+                event.target.classList.add('active', 'bg-amber-600', 'text-white');
+            } else {
+                // Si se llama manualmente, reactivar visualmente el primero
+                const firstBtn = document.querySelector('.category-btn');
+                if (firstBtn && category === 'all') firstBtn.classList.add('active', 'bg-amber-600', 'text-white');
+            }
+
+            let dataToRender = [];
+            if (category === 'all') {
+                dataToRender = [...sqlRankings].sort((a, b) => b.points - a.points);
+            } else {
+                dataToRender = sqlRankings.filter(r => r.category === category).sort((a, b) => b.points - a.points);
+            }
+            renderRankings(dataToRender);
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', async () => {
+            await fetchRankings();
+        });
+    </script>
+
+    <!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+    <footer class="mt-24 border-t border-white/10 bg-[#0a0a0a]">
+        <div class="max-w-7xl mx-auto px-6 py-16">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
+                <div class="flex flex-col gap-5">
+                    <div class="flex items-center gap-3">
+                        <img src="image re copia.png" alt="ReGaming Logo" class="w-9 h-9 object-contain rounded-lg">
+                        <span class="logo text-2xl" data-text="Re:gaming">Re:gaming</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed max-w-xs">Descubre, comparte y organiza tu experiencia gamer.</p>
+                    <div class="flex items-center gap-3 mt-1">
+                        <a href="#" aria-label="Twitter/X" class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#C8A2FF] hover:border-[#C8A2FF]/40 hover:bg-[#C8A2FF]/10 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+                        <a href="#" aria-label="Discord"   class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#C8A2FF] hover:border-[#C8A2FF]/40 hover:bg-[#C8A2FF]/10 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a>
+                        <a href="#" aria-label="Twitch"    class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#C8A2FF] hover:border-[#C8A2FF]/40 hover:bg-[#C8A2FF]/10 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg></a>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest">Explorar</h4>
+                    <ul class="flex flex-col gap-3">
+                        <li><a href="index.html"                   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Inicio</a></li>
+                        <li><a href="games.html"                   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Juegos</a></li>
+                        <li><a href="index.html#upcoming-releases" class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Próximos Lanzamientos</a></li>
+                        <li><a href="rankings.html"                class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Rankings</a></li>
+                    </ul>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest">Comunidad</h4>
+                    <ul class="flex flex-col gap-3">
+                        <li><a href="#"               class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Foro</a></li>
+                        <li><a href="clips.html"      class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Clips</a></li>
+                        <li><a href="personas.html"   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Buscar personas</a></li>
+                        <li><a href="mensajes.html"   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Mensajes</a></li>
+                        <li><a href="profile.html"    class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Perfil</a></li>
+                    </ul>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest">Soporte</h4>
+                    <ul class="flex flex-col gap-3">
+                        <li><a href="configuracion.html" class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Configuración</a></li>
+                        <li><a href="#"                  class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Centro de ayuda</a></li>
+                        <li><a href="privacidad.html"    class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Política de privacidad</a></li>
+                        <li><a href="#"                  class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Términos y condiciones</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="text-gray-500 text-xs">© 2026 ReGaming. Todos los derechos reservados.</p>
+                <p class="text-gray-600 text-xs font-mono">v1.0.0</p>
+            </div>
+        </div>
+    </footer>
+    <!-- ══════════════════════════════════════════════════════════════ -->
+
+</body>
+
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>re:gaming — Verificar Correo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { primary: '#C8A2FF', 'primary-dark': '#A575EB' } } }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="bubbles.css">
+</head>
+<body class="bg-black min-h-screen">
+    <div id="bubbles-container"></div>
+
+    <div class="min-h-screen flex items-center justify-center px-6 py-12">
+        <div class="max-w-md w-full text-center">
+
+            <!-- Logo -->
+            <a href="index.html" class="logo text-5xl block mb-12" data-text="Re:gaming">Re:gaming</a>
+
+            <!-- Card de estado -->
+            <div class="auth-card py-12 px-10">
+
+                <!-- Estado: cargando -->
+                <div id="state-loading">
+                    <div class="w-16 h-16 rounded-full border-4 border-primary/30 border-t-primary animate-spin mx-auto mb-6"></div>
+                    <p class="text-gray-400 text-lg">Verificando tu correo…</p>
+                </div>
+
+                <!-- Estado: éxito -->
+                <div id="state-success" class="hidden">
+                    <div class="w-20 h-20 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center mx-auto mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-green-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-3 text-white">¡Correo verificado!</h2>
+                    <p class="text-gray-400 mb-8">Tu cuenta está activa. Ya puedes iniciar sesión.</p>
+                    <a href="login.html" class="btn-primary px-8 py-3 text-base font-semibold rounded-2xl inline-block">
+                        Iniciar Sesión
+                    </a>
+                </div>
+
+                <!-- Estado: token expirado -->
+                <div id="state-expired" class="hidden">
+                    <div class="w-20 h-20 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-3 text-white">Enlace expirado</h2>
+                    <p class="text-gray-400 mb-8">El enlace de verificación ha expirado (24 h). Solicita uno nuevo.</p>
+                    <button onclick="showResendForm()" class="btn-primary px-8 py-3 text-base font-semibold rounded-2xl">
+                        Reenviar correo
+                    </button>
+                </div>
+
+                <!-- Estado: error genérico -->
+                <div id="state-error" class="hidden">
+                    <div class="w-20 h-20 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center mx-auto mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-red-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-3 text-white">Enlace inválido</h2>
+                    <p id="state-error-msg" class="text-gray-400 mb-8">El enlace no es válido o ya fue utilizado.</p>
+                    <a href="register.html" class="btn-primary px-8 py-3 text-base font-semibold rounded-2xl inline-block">
+                        Crear nueva cuenta
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Formulario de reenvío (oculto inicialmente) -->
+            <div id="resend-form" class="hidden mt-6 auth-card py-8 px-10">
+                <h3 class="text-lg font-bold mb-4 text-white">Reenviar verificación</h3>
+                <p class="text-gray-400 text-sm mb-6">Introduce el correo con el que te registraste.</p>
+
+                <input type="email" id="resend-email"
+                    class="w-full px-4 py-3 rounded-2xl border border-gray-300 bg-transparent focus:outline-none focus:border-primary text-white mb-3"
+                    placeholder="tu@correo.com" autocomplete="email">
+
+                <p id="resend-error" class="hidden text-red-400 text-sm mb-3 text-left flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+                    </svg>
+                    <span id="resend-error-text"></span>
+                </p>
+
+                <button id="resend-btn" onclick="submitResend()"
+                    class="btn-primary w-full py-3 text-base font-semibold rounded-2xl">
+                    Enviar nuevo enlace
+                </button>
+
+                <p id="resend-success" class="hidden mt-4 text-green-400 text-sm">
+                    ✅ Si el correo está registrado y pendiente de verificación, recibirás un enlace en breve.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+        function showState(id) {
+            ['state-loading', 'state-success', 'state-expired', 'state-error']
+                .forEach(s => document.getElementById(s).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function showResendForm() {
+            document.getElementById('resend-form').classList.remove('hidden');
+            document.getElementById('resend-email').focus();
+        }
+
+        async function submitResend() {
+            const email   = document.getElementById('resend-email').value.trim();
+            const errBox  = document.getElementById('resend-error');
+            const errText = document.getElementById('resend-error-text');
+            const btn     = document.getElementById('resend-btn');
+            const okMsg   = document.getElementById('resend-success');
+
+            errBox.classList.add('hidden');
+            okMsg.classList.add('hidden');
+
+            if (!email || !EMAIL_REGEX.test(email)) {
+                errText.textContent = 'Introduce un correo electrónico válido.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Enviando…';
+
+            try {
+                const res  = await fetch('/api/auth/resend-verification', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ email }),
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    okMsg.classList.remove('hidden');
+                    btn.textContent = 'Enviado';
+                } else {
+                    errText.textContent = data.message || 'Error al enviar. Inténtalo de nuevo.';
+                    errBox.classList.remove('hidden');
+                    btn.disabled = false;
+                    btn.textContent = 'Enviar nuevo enlace';
+                }
+            } catch {
+                errText.textContent = 'Error de conexión. Inténtalo de nuevo.';
+                errBox.classList.remove('hidden');
+                btn.disabled = false;
+                btn.textContent = 'Enviar nuevo enlace';
+            }
+        }
+
+        // ── Verificar token al cargar ─────────────────────────────────────────
+        async function verifyToken() {
+            const params = new URLSearchParams(window.location.search);
+            const token  = params.get('token');
+
+            if (!token) {
+                // Si no hay token, mostrar formulario de reenvío directamente
+                showState('state-error');
+                document.getElementById('state-error-msg').textContent =
+                    'No se proporcionó ningún token de verificación.';
+                return;
+            }
+
+            try {
+                const res  = await fetch(`/api/auth/verify-email?token=${encodeURIComponent(token)}`);
+                const data = await res.json();
+
+                if (data.success) {
+                    showState('state-success');
+                } else if (data.code === 'EXPIRED') {
+                    showState('state-expired');
+                } else {
+                    showState('state-error');
+                    if (data.message) {
+                        document.getElementById('state-error-msg').textContent = data.message;
+                    }
+                }
+            } catch {
+                showState('state-error');
+                document.getElementById('state-error-msg').textContent =
+                    'Error de conexión. Inténtalo de nuevo más tarde.';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', verifyToken);
+    </script>
+</body>
+</html>

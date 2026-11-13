@@ -1,0 +1,52 @@
+# Regaming: app + base de datos.
+# Uso: doble clic en iniciar.bat  (o: docker compose up -d --build)
+# Abre http://localhost:3000
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: regaming_root
+      MARIADB_DATABASE: regaming_db
+      MARIADB_USER: regaming
+      MARIADB_PASSWORD: regaming_pass
+    volumes:
+      - db_data:/var/lib/mysql
+      # Solo se ejecuta la primera vez (cuando el volumen está vacío)
+      - ./docker/db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    # La base no se expone fuera de Docker (no choca con XAMPP ni con otro MySQL)
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    # Claves (JWT, RAWG, correo, OAuth) desde el .env del backend
+    env_file:
+      - ./backend/.env
+    # Estos valores reemplazan a los del .env dentro de Docker
+    environment:
+      PORT: "3000"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: regaming
+      DB_PASSWORD: regaming_pass
+      DB_DATABASE: regaming_db
+      BASE_URL: http://localhost:3000
+      FRONTEND_URL: http://localhost:3000
+    volumes:
+      # Avatares, fondos y clips subidos quedan en la carpeta del proyecto
+      - ./backend/uploads:/app/backend/uploads
+
+volumes:
+  db_data:

@@ -1,0 +1,721 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>re:gaming - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { primary: '#C8A2FF', 'primary-dark': '#A575EB' } } }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="bubbles.css">
+    <style>
+        .dash-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 1.25rem;
+            transition: border-color .25s, box-shadow .25s;
+        }
+        .dash-card:hover { border-color: rgba(200,162,255,.22); box-shadow: 0 0 28px rgba(200,162,255,.07); }
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 1rem;
+            padding: 1.1rem 1.25rem;
+            display: flex; align-items: center; gap: .9rem;
+            transition: border-color .2s, transform .2s;
+        }
+        .stat-card:hover { border-color: rgba(200,162,255,.3); transform: translateY(-2px); }
+        .stat-icon {
+            width: 2.6rem; height: 2.6rem; border-radius: .7rem; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .section-title {
+            font-size: 1.15rem; font-weight: 700; color: #fff;
+            display: flex; align-items: center; gap: .6rem; margin-bottom: 1.1rem;
+        }
+        .section-title::before {
+            content: ''; display: block; width: 3px; height: 1.1em;
+            background: #C8A2FF; border-radius: 2px;
+        }
+        .skeleton { background: rgba(255,255,255,0.07); border-radius: .5rem; animation: skpulse 1.6s ease-in-out infinite; }
+        @keyframes skpulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+        .achievement-card {
+            display: flex; align-items: center; gap: .9rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 1rem; padding: .9rem 1.1rem;
+            transition: border-color .2s;
+        }
+        .achievement-card.unlocked { border-color: rgba(200,162,255,.3); background: rgba(200,162,255,.05); }
+        .achievement-card.locked   { opacity: .45; filter: grayscale(1); }
+        .achievement-icon {
+            width: 2.75rem; height: 2.75rem; border-radius: .75rem; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+        }
+        .trend-item {
+            display: flex; align-items: center; gap: .75rem;
+            padding: .6rem .75rem; border-radius: .75rem;
+            transition: background .15s; cursor: pointer;
+        }
+        .trend-item:hover { background: rgba(255,255,255,.04); }
+    </style>
+</head>
+<body class="bg-black min-h-screen">
+    <div id="bubbles-container"></div>
+
+    <!-- Nav -->
+    <nav id="main-nav" class="nav-scrolled sticky top-0 z-50 transition-all duration-500">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img id="site-logo" src="image re copia.png" alt="re:gaming Logo" class="w-10 h-10 object-contain">
+                <a href="index.html" class="logo text-4xl" data-text="Re:gaming">Re:gaming</a>
+            </div>
+            <div class="flex items-center gap-8 text-lg" id="nav-menu"></div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 py-10 relative z-10">
+
+        <!-- ── Bienvenida ── -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
+            <div class="flex items-center gap-4">
+                <img id="dash-avatar" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2056%2056%22%3E%3Crect%20width%3D%2256%22%20height%3D%2256%22%20fill%3D%22%23C8A2FF%22%2F%3E%3C%2Fsvg%3E"
+                     alt="Avatar" class="w-14 h-14 rounded-2xl object-cover border-2 border-[#C8A2FF]/40">
+                <div>
+                    <p class="text-gray-400 text-sm">Bienvenido de nuevo,</p>
+                    <h1 id="dash-username" class="text-3xl font-extrabold text-white">—</h1>
+                </div>
+            </div>
+            <div id="dash-score-badge" class="hidden items-center gap-2 bg-[#C8A2FF]/10 border border-[#C8A2FF]/20 px-5 py-2.5 rounded-2xl">
+                <span class="text-amber-400">★</span>
+                <span id="dash-score" class="text-white font-bold text-lg">— pts</span>
+            </div>
+        </div>
+
+        <!-- ── 1. TARJETAS SUPERIORES ── -->
+        <div id="stats-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
+            <div class="skeleton h-20 col-span-2 sm:col-span-3 lg:col-span-6 rounded-xl"></div>
+        </div>
+
+        <!-- ── Layout 2col + 1col ── -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Columna izquierda (2/3) -->
+            <div class="lg:col-span-2 space-y-8">
+
+                <!-- ── 2. ESTADÍSTICAS + GRÁFICA DE VALORACIONES ── -->
+                <div class="dash-card p-6">
+                    <h2 class="section-title">Estadísticas de juego</h2>
+                    <div id="stats-details" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                        <div class="skeleton h-12 rounded-xl"></div>
+                        <div class="skeleton h-12 rounded-xl"></div>
+                        <div class="skeleton h-12 rounded-xl"></div>
+                        <div class="skeleton h-12 rounded-xl"></div>
+                    </div>
+                    <div>
+                        <p class="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-3">Distribución de valoraciones</p>
+                        <div class="relative h-40">
+                            <canvas id="chart-ratings"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── 3. ACTIVIDAD RECIENTE ── -->
+                <div class="dash-card p-6">
+                    <h2 class="section-title">Actividad reciente</h2>
+                    <div id="activity-list" class="space-y-1">
+                        <div class="skeleton h-10 rounded-xl mb-2"></div>
+                        <div class="skeleton h-10 rounded-xl mb-2"></div>
+                        <div class="skeleton h-10 rounded-xl mb-2"></div>
+                        <div class="skeleton h-10 rounded-xl"></div>
+                    </div>
+                </div>
+
+                <!-- ── 4. TENDENCIAS ── -->
+                <div class="dash-card p-6">
+                    <h2 class="section-title">Tendencias ahora</h2>
+                    <div id="trending-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="skeleton h-14 rounded-xl"></div>
+                        <div class="skeleton h-14 rounded-xl"></div>
+                        <div class="skeleton h-14 rounded-xl"></div>
+                        <div class="skeleton h-14 rounded-xl"></div>
+                    </div>
+                    <div class="mt-6">
+                        <p class="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-3">Popularidad — Top 8 en tendencia</p>
+                        <div class="relative h-52">
+                            <canvas id="chart-trending"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── 5. LOGROS PERSONALES ── -->
+                <div class="dash-card p-6">
+                    <h2 class="section-title">Logros personales</h2>
+                    <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="skeleton h-16 rounded-xl"></div>
+                        <div class="skeleton h-16 rounded-xl"></div>
+                        <div class="skeleton h-16 rounded-xl"></div>
+                        <div class="skeleton h-16 rounded-xl"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Columna derecha (1/3) -->
+            <div class="space-y-8">
+
+                <!-- ── 6. PRÓXIMOS LANZAMIENTOS ── -->
+                <div class="dash-card p-6">
+                    <h2 class="section-title">Próximos lanzamientos</h2>
+                    <div id="upcoming-list" class="space-y-2">
+                        <div class="skeleton h-14 rounded-xl"></div>
+                        <div class="skeleton h-14 rounded-xl"></div>
+                        <div class="skeleton h-14 rounded-xl"></div>
+                        <div class="skeleton h-14 rounded-xl"></div>
+                    </div>
+                </div>
+
+                <!-- ── 7. JUEGOS AÑADIDOS POR MES ── -->
+                <div class="dash-card p-6">
+                    <h2 class="section-title">Juegos añadidos</h2>
+                    <p class="text-gray-400 text-xs mb-3">Últimos 6 meses</p>
+                    <div class="relative h-44">
+                        <canvas id="chart-library"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+
+    <script src="main.js"></script>
+    <script>
+    // ================================================================
+    //  DASHBOARD — lógica de datos reales + Chart.js
+    // ================================================================
+
+    const API = '';
+    const token = () => localStorage.getItem('token');
+    const authHeaders = () => ({ 'Authorization': `Bearer ${token()}` });
+
+    // Colores coherentes con la identidad visual de ReGaming
+    const PRIMARY       = '#C8A2FF';
+    const PRIMARY_DARK  = '#A575EB';
+    const SECONDARY     = '#6366f1';
+    const GRID_COLOR    = 'rgba(255,255,255,0.06)';
+    const TEXT_COLOR    = 'rgba(255,255,255,0.55)';
+
+    // Chart.js defaults globales oscuros
+    Chart.defaults.color = TEXT_COLOR;
+    Chart.defaults.borderColor = GRID_COLOR;
+
+    // Referencias a instancias de gráficas (para destruir antes de re-renderizar)
+    let chartRatings  = null;
+    let chartTrending = null;
+    let chartLibrary  = null;
+
+    // ────────────────────────────────────────────────
+    // UTILIDADES
+    // ────────────────────────────────────────────────
+    function timeAgoEs(dateStr) {
+        const ms  = Date.now() - new Date(dateStr).getTime();
+        const sec = Math.floor(ms / 1000);
+        const min = Math.floor(sec / 60);
+        const hr  = Math.floor(min / 60);
+        const day = Math.floor(hr  / 24);
+        if (day  > 0) return `hace ${day} d`;
+        if (hr   > 0) return `hace ${hr} h`;
+        if (min  > 0) return `hace ${min} m`;
+        return 'ahora';
+    }
+
+    function fmtDate(dateStr) {
+        if (!dateStr) return '—';
+        return new Date(dateStr).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function getAvatarUrl() {
+        const pic = localStorage.getItem('profilePic');
+        return pic && pic !== 'null' ? pic : window.defaultAvatar(localStorage.getItem('username'));
+    }
+
+
+    // ────────────────────────────────────────────────
+    // 1. CABECERA — perfil del usuario
+    // ────────────────────────────────────────────────
+    async function loadProfile() {
+        try {
+            const res  = await fetch(`${API}/api/users/profile`, { headers: authHeaders() });
+            const data = await res.json();
+            if (!data.success) return;
+
+            const p = data.profile;
+            const avatarEl = document.getElementById('dash-avatar');
+            const nameEl   = document.getElementById('dash-username');
+            const badgeEl  = document.getElementById('dash-score-badge');
+            const scoreEl  = document.getElementById('dash-score');
+
+            if (avatarEl) {
+                avatarEl.src = p.profile_image
+                    ? (p.profile_image.startsWith('/') ? p.profile_image : '/' + p.profile_image)
+                    : getAvatarUrl();
+            }
+            if (nameEl)  nameEl.textContent = p.username || localStorage.getItem('username') || '—';
+            if (badgeEl && p.score > 0) {
+                badgeEl.classList.remove('hidden');
+                badgeEl.classList.add('flex');
+            }
+            if (scoreEl) scoreEl.textContent = `${(p.score || 0).toLocaleString('es-ES')} pts`;
+        } catch (e) {
+            console.warn('loadProfile error:', e);
+        }
+    }
+
+    // ────────────────────────────────────────────────
+    // 2. DASHBOARD STATS (tarjetas superiores + logros + gráficas personales)
+    // ────────────────────────────────────────────────
+    async function loadDashboardStats() {
+        try {
+            const res  = await fetch(`${API}/api/users/dashboard-stats`, { headers: authHeaders() });
+            const data = await res.json();
+            if (!data.success) return;
+
+            const s = data.stats;
+
+            renderStatCards(s);
+            renderStatsDetails(s);
+            renderAchievements(s);
+            renderRatingsChart(s.ratingsDistribution || []);
+            renderLibraryChart(s.monthlyAdded || []);
+            renderActivityList(s.topGames || []);
+
+        } catch (e) {
+            console.warn('loadDashboardStats error:', e);
+        }
+    }
+
+
+    // ── Tarjetas superiores (6 stats) ──────────────────────────────
+    function renderStatCards(s) {
+        const grid = document.getElementById('stats-grid');
+        if (!grid) return;
+
+        const cards = [
+            { icon: '🎮', label: 'Juegos',    value: s.totalGames,           color: 'bg-purple-500/20 text-purple-300' },
+            { icon: '⭐', label: 'Valoración', value: s.avgRating ? `${s.avgRating}★` : '—', color: 'bg-amber-500/20 text-amber-300' },
+            { icon: '🎬', label: 'Clips',      value: s.totalClips,           color: 'bg-blue-500/20 text-blue-300' },
+            { icon: '💬', label: 'Comentarios',value: s.totalComments,        color: 'bg-green-500/20 text-green-300' },
+            { icon: '❤️', label: 'Likes rec.', value: s.totalLikesReceived,   color: 'bg-rose-500/20 text-rose-300' },
+            { icon: '🏆', label: 'Puntos',     value: (s.score || 0).toLocaleString('es-ES'), color: 'bg-[#C8A2FF]/20 text-[#C8A2FF]' },
+        ];
+
+        grid.innerHTML = cards.map(c => `
+            <div class="stat-card">
+                <div class="stat-icon ${c.color}">${c.icon}</div>
+                <div>
+                    <p class="text-gray-400 text-xs">${c.label}</p>
+                    <p class="text-white font-bold text-lg leading-tight">${c.value ?? 0}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // ── Detalles de estadísticas (sección izquierda superior) ──────
+    function renderStatsDetails(s) {
+        const el = document.getElementById('stats-details');
+        if (!el) return;
+
+        const items = [
+            { icon: '🎮', label: 'Biblioteca total',     value: `${s.totalGames} juego${s.totalGames !== 1 ? 's' : ''}` },
+            { icon: '⭐', label: 'Valoración media',      value: s.avgRating ? `${s.avgRating} / 5` : 'Sin valorar' },
+            { icon: '🎬', label: 'Clips subidos',         value: `${s.totalClips} clip${s.totalClips !== 1 ? 's' : ''}` },
+            { icon: '💬', label: 'Comentarios escritos',  value: `${s.totalComments}` },
+        ];
+
+        el.innerHTML = items.map(i => `
+            <div class="stat-card">
+                <div class="stat-icon bg-white/5 text-lg">${i.icon}</div>
+                <div>
+                    <p class="text-gray-400 text-xs">${i.label}</p>
+                    <p class="text-white font-semibold text-sm">${i.value}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+
+
+    // ── Logros personales ──────────────────────────────────────────
+    function renderAchievements(s) {
+        const el = document.getElementById('achievements-grid');
+        if (!el) return;
+
+        // Cada logro: desbloqueado si la condición se cumple
+        const achievements = [
+            {
+                icon: '🎮',
+                title: 'Primer juego añadido',
+                desc: s.firstGameAdded
+                    ? `${s.firstGameAdded.name} · ${fmtDate(s.firstGameAdded.date)}`
+                    : 'Añade tu primer juego a la biblioteca',
+                unlocked: !!s.firstGameAdded,
+            },
+            {
+                icon: '💬',
+                title: 'Primer comentario',
+                desc: s.totalComments > 0
+                    ? `${s.totalComments} comentario${s.totalComments !== 1 ? 's' : ''} escritos`
+                    : 'Comenta en un clip para desbloquear',
+                unlocked: s.totalComments > 0,
+            },
+            {
+                icon: '📚',
+                title: 'Coleccionista',
+                desc: s.totalGames >= 10
+                    ? `${s.totalGames} juegos en biblioteca`
+                    : `${s.totalGames}/10 juegos — sigue añadiendo`,
+                unlocked: s.totalGames >= 10,
+            },
+            {
+                icon: '🎬',
+                title: 'Creador de contenido',
+                desc: s.totalClips > 0
+                    ? `${s.totalClips} clip${s.totalClips !== 1 ? 's' : ''} publicados`
+                    : 'Sube tu primer clip para desbloquear',
+                unlocked: s.totalClips > 0,
+            },
+            {
+                icon: '❤️',
+                title: 'Querido por la comunidad',
+                desc: s.totalLikesReceived >= 5
+                    ? `${s.totalLikesReceived} likes recibidos`
+                    : `${s.totalLikesReceived}/5 likes — sigue creando`,
+                unlocked: s.totalLikesReceived >= 5,
+            },
+            {
+                icon: '🏆',
+                title: 'Puntuación destacada',
+                desc: s.score >= 50
+                    ? `${s.score} puntos acumulados`
+                    : `${s.score}/50 pts — vota en rankings`,
+                unlocked: (s.score || 0) >= 50,
+            },
+        ];
+
+        el.innerHTML = achievements.map(a => `
+            <div class="achievement-card ${a.unlocked ? 'unlocked' : 'locked'}">
+                <div class="achievement-icon ${a.unlocked ? 'bg-[#C8A2FF]/15' : 'bg-white/5'}">${a.icon}</div>
+                <div class="min-w-0">
+                    <p class="text-white text-sm font-semibold leading-tight">${a.title}
+                        ${a.unlocked ? '<span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#C8A2FF]/20 text-[#C8A2FF] uppercase">✓</span>' : ''}
+                    </p>
+                    <p class="text-gray-400 text-xs mt-0.5 line-clamp-1">${a.desc}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+
+
+    // ── Actividad reciente (top juegos valorados) ──────────────────
+    function renderActivityList(topGames) {
+        const el = document.getElementById('activity-list');
+        if (!el) return;
+
+        if (!topGames.length) {
+            el.innerHTML = `<p class="text-gray-500 text-sm text-center py-6">Aún no hay actividad registrada.</p>`;
+            return;
+        }
+
+        el.innerHTML = topGames.map(g => {
+            const img = g.game_image
+                ? `<img src="${escapeHtml(g.game_image)}" alt="${escapeHtml(g.game_name)}" class="w-9 h-9 rounded-lg object-cover flex-shrink-0">`
+                : `<div class="w-9 h-9 rounded-lg bg-white/10 flex-shrink-0 flex items-center justify-center text-lg">🎮</div>`;
+            return `
+            <div class="trend-item">
+                ${img}
+                <div class="flex-1 min-w-0">
+                    <p class="text-white text-sm font-medium truncate">${escapeHtml(g.game_name)}</p>
+                    <p class="text-gray-400 text-xs">Valorado con ${g.rating ? Number(g.rating).toFixed(1) + ' ★' : '—'}</p>
+                </div>
+                <span class="text-gray-500 text-xs shrink-0">${timeAgoEs(g.created_at)}</span>
+            </div>`;
+        }).join('');
+    }
+
+    // ────────────────────────────────────────────────
+    // 3. GRÁFICA — Distribución de valoraciones
+    // ────────────────────────────────────────────────
+    function renderRatingsChart(distribution) {
+        const ctx = document.getElementById('chart-ratings');
+        if (!ctx) return;
+        if (chartRatings) { chartRatings.destroy(); chartRatings = null; }
+
+        // Rellenar 1–5 estrellas aunque no haya datos en alguna
+        const labels = ['1★', '2★', '3★', '4★', '5★'];
+        const counts = [0, 0, 0, 0, 0];
+        distribution.forEach(d => {
+            const idx = Math.min(Math.max(Math.round(d.stars), 1), 5) - 1;
+            counts[idx] = d.count;
+        });
+
+        chartRatings = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Juegos',
+                    data: counts,
+                    backgroundColor: [
+                        'rgba(239,68,68,.55)',
+                        'rgba(249,115,22,.55)',
+                        'rgba(234,179,8,.55)',
+                        'rgba(132,204,22,.55)',
+                        'rgba(200,162,255,.75)',
+                    ],
+                    borderColor: [
+                        'rgb(239,68,68)',
+                        'rgb(249,115,22)',
+                        'rgb(234,179,8)',
+                        'rgb(132,204,22)',
+                        '#C8A2FF',
+                    ],
+                    borderWidth: 1.5,
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { grid: { color: GRID_COLOR }, ticks: { stepSize: 1, precision: 0 }, beginAtZero: true }
+                }
+            }
+        });
+    }
+
+
+    // ────────────────────────────────────────────────
+    // 4. GRÁFICA — Juegos añadidos por mes
+    // ────────────────────────────────────────────────
+    function renderLibraryChart(monthlyData) {
+        const ctx = document.getElementById('chart-library');
+        if (!ctx) return;
+        if (chartLibrary) { chartLibrary.destroy(); chartLibrary = null; }
+
+        // Generar los últimos 6 meses como eje base
+        const now = new Date();
+        const months = [];
+        for (let i = 5; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            months.push(d.toISOString().slice(0, 7)); // YYYY-MM
+        }
+
+        const map = {};
+        monthlyData.forEach(m => { map[m.month] = m.count; });
+        const counts = months.map(m => map[m] || 0);
+
+        const labels = months.map(m => {
+            const [y, mo] = m.split('-');
+            return new Date(y, mo - 1).toLocaleDateString('es-ES', { month: 'short' });
+        });
+
+        chartLibrary = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Juegos añadidos',
+                    data: counts,
+                    fill: true,
+                    tension: 0.4,
+                    borderColor: PRIMARY,
+                    backgroundColor: 'rgba(200,162,255,.12)',
+                    pointBackgroundColor: PRIMARY,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { grid: { color: GRID_COLOR }, ticks: { stepSize: 1, precision: 0 }, beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    // ────────────────────────────────────────────────
+    // 5. TENDENCIAS — RAWG trending category
+    // ────────────────────────────────────────────────
+    async function loadTrending() {
+        try {
+            const res  = await fetch(`${API}/api/games/discover/trending`);
+            const data = await res.json();
+            if (!data.success || !data.games) return;
+
+            const games = data.games.slice(0, 8);
+            renderTrendingList(games);
+            renderTrendingChart(games);
+        } catch (e) {
+            console.warn('loadTrending error:', e);
+            const el = document.getElementById('trending-list');
+            if (el) el.innerHTML = `<p class="text-gray-500 text-sm col-span-2 text-center py-4">No se pudieron cargar las tendencias.</p>`;
+        }
+    }
+
+    function renderTrendingList(games) {
+        const el = document.getElementById('trending-list');
+        if (!el) return;
+
+        el.innerHTML = games.map((g, i) => {
+            const img = g.background_image
+                ? `<img src="${escapeHtml(g.background_image)}" alt="${escapeHtml(g.name)}" class="w-10 h-10 rounded-lg object-cover flex-shrink-0">`
+                : `<div class="w-10 h-10 rounded-lg bg-white/10 flex-shrink-0 flex items-center justify-center text-base">🎮</div>`;
+            const rating = g.rating > 0 ? Number(g.rating).toFixed(1) : null;
+            return `
+            <div class="trend-item" onclick="window.location.href='game-details.html?id=${g.id}'">
+                <span class="text-[#C8A2FF] font-bold text-sm w-5 text-center shrink-0">${i + 1}</span>
+                ${img}
+                <div class="flex-1 min-w-0">
+                    <p class="text-white text-sm font-medium truncate">${escapeHtml(g.name)}</p>
+                    <p class="text-gray-400 text-xs">${rating ? rating + ' ★' : 'Sin rating'} · ${(g.added || 0).toLocaleString()} usuarios</p>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+
+    // ────────────────────────────────────────────────
+    // 6. GRÁFICA — Popularidad de tendencias (barras horizontales)
+    // ────────────────────────────────────────────────
+    function renderTrendingChart(games) {
+        const ctx = document.getElementById('chart-trending');
+        if (!ctx) return;
+        if (chartTrending) { chartTrending.destroy(); chartTrending = null; }
+
+        const labels = games.map(g => g.name.length > 20 ? g.name.slice(0, 18) + '…' : g.name);
+        const addedData = games.map(g => g.added || 0);
+
+        // Gradiente de barras: más arriba = más intenso
+        const gradient = ctx.getContext('2d').createLinearGradient(0, 0, ctx.offsetWidth || 400, 0);
+        gradient.addColorStop(0, 'rgba(200,162,255,.3)');
+        gradient.addColorStop(1, 'rgba(200,162,255,.85)');
+
+        chartTrending = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Usuarios que lo tienen',
+                    data: addedData,
+                    backgroundColor: gradient,
+                    borderColor: PRIMARY,
+                    borderWidth: 1.5,
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.parsed.x.toLocaleString('es-ES')} usuarios`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: GRID_COLOR },
+                        ticks: {
+                            callback: v => v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v
+                        }
+                    },
+                    y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                }
+            }
+        });
+    }
+
+    // ────────────────────────────────────────────────
+    // 7. PRÓXIMOS LANZAMIENTOS
+    // ────────────────────────────────────────────────
+    async function loadUpcoming() {
+        try {
+            const res  = await fetch(`${API}/api/games/upcoming`);
+            const data = await res.json();
+            if (!data.success || !data.games) return;
+
+            const el = document.getElementById('upcoming-list');
+            if (!el) return;
+
+            const games = data.games.slice(0, 6);
+            if (!games.length) {
+                el.innerHTML = `<p class="text-gray-500 text-sm text-center py-4">Sin próximos lanzamientos.</p>`;
+                return;
+            }
+
+            el.innerHTML = games.map(g => {
+                const img = g.background_image
+                    ? `<img src="${escapeHtml(g.background_image)}" alt="${escapeHtml(g.name)}" class="w-11 h-11 rounded-xl object-cover flex-shrink-0">`
+                    : `<div class="w-11 h-11 rounded-xl bg-white/10 flex-shrink-0 flex items-center justify-center">🎮</div>`;
+                const releaseDate = g.released
+                    ? new Date(g.released).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
+                    : 'Por anunciar';
+                return `
+                <div class="trend-item" onclick="window.location.href='game-details.html?id=${g.id}'">
+                    ${img}
+                    <div class="flex-1 min-w-0">
+                        <p class="text-white text-sm font-medium truncate">${escapeHtml(g.name)}</p>
+                        <p class="text-[#C8A2FF] text-xs font-semibold">${releaseDate}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        } catch (e) {
+            console.warn('loadUpcoming error:', e);
+        }
+    }
+
+
+    // ────────────────────────────────────────────────
+    // INIT — orquestador principal del dashboard
+    // ────────────────────────────────────────────────
+    async function initDashboard() {
+        // Redirigir si no está logueado
+        const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+        if (!isLoggedIn) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        // Mostrar nombre desde localStorage de inmediato (sin esperar fetch)
+        const usernameEl = document.getElementById('dash-username');
+        if (usernameEl) usernameEl.textContent = localStorage.getItem('username') || '—';
+        const avatarEl = document.getElementById('dash-avatar');
+        if (avatarEl) avatarEl.src = getAvatarUrl();
+
+        // Cargar datos en paralelo
+        await Promise.allSettled([
+            loadProfile(),
+            loadDashboardStats(),
+            loadTrending(),
+            loadUpcoming(),
+        ]);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initDashboard();
+    });
+    </script>
+</body>
+</html>
