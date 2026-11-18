@@ -12,6 +12,78 @@ window.jsArg = function (value) {
     return window.escapeHtml(JSON.stringify(value === null || value === undefined ? '' : String(value)));
 };
 
+// ── Insignia de Streamer: 𝒱 amarilla babosa junto al nombre ─────────────────
+// Uso: `${escapeHtml(nombre)}${streamerBadge(nombre)}` en cualquier plantilla.
+// Deja un hueco (.sv-slot) que se rellena cuando llega la lista de streamers,
+// así funciona aunque la página se dibuje antes de que responda el servidor.
+(function () {
+    const KEY = 'svStreamers';
+    // 𝒱 caligráfica dibujada a mano (no depende de las fuentes del sistema),
+    // con hilos de baba que se estiran y gotas que caen.
+    const BADGE = '<svg class="sv-badge" viewBox="0 0 44 56" role="img" aria-label="Streamer"><title>Streamer</title>'
+        + '<g class="sv-slime-body" filter="url(#sv-slime)">'
+        +   '<path d="M2 12 C2 6 7 3 10 7 L21 39 L37 6 C38.5 3.5 41.5 3.5 43 5.5" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+        +   '<ellipse cx="21" cy="39.5" rx="3.4" ry="2.2"/>'
+        +   '<rect class="sv-drip d1" x="19.4" y="39" width="3.2" height="3.5" rx="1.6"/>'
+        +   '<rect class="sv-drip d2" x="13" y="19" width="3.4" height="4.5" rx="1.7"/>'
+        +   '<rect class="sv-drip d3" x="29.6" y="20" width="3" height="4.5" rx="1.5"/>'
+        +   '<circle class="sv-drop d1" cx="21" cy="44" r="2.3"/>'
+        +   '<circle class="sv-drop d2" cx="14.7" cy="29" r="2.1"/>'
+        +   '<circle class="sv-drop d3" cx="31.1" cy="30" r="1.9"/>'
+        + '</g>'
+        + '<path class="sv-gloss" d="M35.5 10 L28.5 24.5" stroke-width="1.3"/>'
+        + '</svg>';
+
+    let streamers = new Set();
+    try { streamers = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { /* sin almacenamiento */ }
+
+    window.isStreamer = (username) => streamers.has(String(username || '').toLowerCase());
+
+    window.streamerBadge = function (username) {
+        const name = String(username || '').toLowerCase();
+        return `<span class="sv-slot" data-sv="${window.escapeHtml(name)}">${streamers.has(name) ? BADGE : ''}</span>`;
+    };
+
+    function refreshSlots() {
+        document.querySelectorAll('.sv-slot').forEach(slot => {
+            const want = streamers.has(slot.dataset.sv);
+            if (want && !slot.firstElementChild) slot.innerHTML = BADGE;
+            else if (!want && slot.firstElementChild) slot.innerHTML = '';
+        });
+    }
+
+    // Filtro SVG que "funde" la letra con las gotas (efecto baba)
+    function injectSlimeFilter() {
+        if (document.getElementById('sv-slime-svg')) return;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.id = 'sv-slime-svg';
+        svg.setAttribute('aria-hidden', 'true');
+        svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+        svg.innerHTML = `<defs><filter id="sv-slime" x="-50%" y="-50%" width="200%" height="250%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="blur"/>
+            <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="goo"/>
+            <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
+        </filter></defs>`;
+        document.body.appendChild(svg);
+    }
+
+    function start() {
+        injectSlimeFilter();
+        fetch('/api/users/streamers')
+            .then(r => r.json())
+            .then(data => {
+                if (!data || !Array.isArray(data.usernames)) return;
+                streamers = new Set(data.usernames.map(u => String(u).toLowerCase()));
+                try { localStorage.setItem(KEY, JSON.stringify([...streamers])); } catch { /* sin almacenamiento */ }
+                refreshSlots();
+            })
+            .catch(() => { /* sin conexión: se usa la lista guardada */ });
+    }
+
+    if (document.body) start();
+    else document.addEventListener('DOMContentLoaded', start);
+})();
+
 // ── Video: los tráilers de Steam vienen en HLS (.m3u8). Safari los reproduce
 // solo; en Chrome/Firefox/Edge se carga hls.js bajo demanda. ──────────────────
 window.setVideoSource = function (video, url) {
@@ -374,21 +446,69 @@ function toggleDarkMode() {
     localStorage.setItem('lightMode', document.body.classList.contains('light'));
 }
 
+// Moderadores y superadmin ven el enlace al panel (el servidor igual verifica el rol)
+function isStaffRole() {
+    const role = localStorage.getItem('role');
+    return role === 'moderator' || role === 'superadmin';
+}
+
+/**
+ * Al cargar cada página con sesión iniciada: actualiza el rol guardado y, si la
+ * cuenta fue suspendida, avisa y cierra la sesión.
+ */
+async function syncSessionStatus() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    try {
+        const res = await fetch('/api/users/profile', { headers: { Authorization: `Bearer ${token}` } });
+        if (res.status === 403) {
+            const data = await res.json().catch(() => ({}));
+            if (data.banned) {
+                localStorage.clear();
+                const msg = (data.message || 'Tu cuenta está suspendida.') + (data.reason ? `\nMotivo: ${data.reason}` : '');
+                if (window.showAlert) await window.showAlert(msg); else alert(msg);
+                window.location.href = 'index.html';
+            }
+            return;
+        }
+        if (!res.ok) return;
+        const data = await res.json();
+        const role = data.profile && data.profile.role;
+        if (role && role !== localStorage.getItem('role')) {
+            localStorage.setItem('role', role);
+            updateNavigation();
+        }
+    } catch { /* sin conexión: se mantiene lo guardado */ }
+}
+
 function updateNavigation() {
     const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
     const username = localStorage.getItem('username') || "Usuario";
+    const adminLink = isLoggedIn && isStaffRole()
+        ? `<a href="admin.html" class="block px-6 py-3 hover:bg-gray-100 dark:hover:bg-slate-700 transition flex items-center gap-3 text-primary font-semibold">🛡️ Panel de Administración</a>`
+        : '';
     const storedPic = localStorage.getItem('profilePic');
     const profilePic = storedPic && storedPic !== 'null' ? storedPic : window.defaultAvatar(username);
 
     const navContainer = document.getElementById('nav-menu');
     if (!navContainer) return;
 
-    // Enlaces principales: en escritorio van en la barra; en celular, en el menú ☰
-    const desktopLinks = `
-            <a href="rankings.html" class="hidden md:inline hover:text-primary transition">Rankings</a>
-            <a href="mensajes.html" class="hidden md:inline hover:text-primary transition">Mensajes</a>
-            <a href="clips.html" class="hidden md:inline hover:text-primary transition">Clips</a>
-            <a href="personas.html" class="hidden md:inline hover:text-primary transition">Personas</a>`;
+    // Enlaces principales como iconos (con su nombre al pasar el mouse).
+    // En escritorio van en la barra; en celular, en el menú ☰.
+    const here = location.pathname.split('/').pop() || 'index.html';
+    const NAV_ICONS = [
+        ['rankings.html', 'Rankings', 'M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0'],
+        ['mensajes.html', 'Mensajes', 'M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155'],
+        ['clips.html', 'Clips', 'm15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z'],
+        ['personas.html', 'Personas', 'M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z'],
+    ];
+    const desktopLinks = NAV_ICONS.map(([href, label, d]) => `
+            <a href="${href}" class="nav-icon hidden md:inline-flex${here === href ? ' is-current' : ''}" data-tip="${label}" aria-label="${label}"${here === href ? ' aria-current="page"' : ''}>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" class="w-6 h-6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>
+            </a>`).join('') + `
+            <button type="button" id="gs-mobile-btn" class="nav-icon md:hidden" aria-label="Buscar">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-6 h-6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+            </button>`;
     const hamburger = `
             <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu(event)" aria-label="Abrir menú" aria-expanded="false"
                     class="md:hidden p-2 -mr-2 rounded-xl text-gray-200 hover:text-primary hover:bg-white/5 transition">
@@ -426,11 +546,12 @@ function updateNavigation() {
                 <img src="${escapeHtml(profilePic)}" alt="Perfil" onerror="this.onerror=null;this.src=window.defaultAvatar(${jsArg(username)})" class="w-10 h-10 rounded-2xl object-cover border-2 border-primary cursor-pointer hover:border-primary-dark transition-all" onclick="toggleUserMenu()">
                 <div id="user-dropdown" class="hidden absolute right-0 mt-3 w-64 bg-white dark:bg-slate-800 rounded-3xl shadow-2xl py-4 z-50 border border-gray-100 dark:border-slate-700">
                     <div class="px-6 py-4 border-b dark:border-slate-700">
-                        <p class="font-semibold text-lg">${escapeHtml(username)}</p>
+                        <p class="font-semibold text-lg">${escapeHtml(username)}${streamerBadge(username)}</p>
                     </div>
                     <a href="profile.html" class="block px-6 py-3 hover:bg-gray-100 dark:hover:bg-slate-700 transition flex items-center gap-3">Mi Perfil</a>
                     <a href="dashboard.html" class="block px-6 py-3 hover:bg-gray-100 dark:hover:bg-slate-700 transition flex items-center gap-3">Panel de Usuario</a>
                     <a href="configuracion.html" class="block px-6 py-3 hover:bg-gray-100 dark:hover:bg-slate-700 transition flex items-center gap-3">Configuración</a>
+                    ${adminLink}
                     <div class="border-t dark:border-slate-700 my-2"></div>
                     <button onclick="logout(); return false;" class="w-full text-left px-6 py-3 hover:bg-red-50 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 transition flex items-center gap-3">Cerrar Sesión</button>
                 </div>
@@ -478,6 +599,7 @@ function renderMobileMenu(isLoggedIn) {
                 ${link('profile.html', 'Mi Perfil')}
                 ${link('dashboard.html', 'Panel de Usuario')}
                 ${link('configuracion.html', 'Configuración')}
+                ${isStaffRole() ? link('admin.html', '🛡️ Panel de Administración') : ''}
                 <button onclick="logout(); return false;" class="w-full text-left px-6 py-3.5 text-base font-semibold text-red-400 hover:bg-red-900/30 transition">Cerrar Sesión</button>
             ` : ''}
         </nav>`;
@@ -1670,12 +1792,20 @@ document.addEventListener('DOMContentLoaded', () => {
     initPhysics();
     setupEvents();
     updateNavigation();
+
+    // Barra de búsqueda global del header (archivo aparte para no agrandar main.js)
+    if (document.getElementById('main-nav') && !document.querySelector('script[src="globalsearch.js"]')) {
+        const gs = document.createElement('script');
+        gs.src = 'globalsearch.js';
+        document.body.appendChild(gs);
+    }
     
     // Sincronizar y renderizar favoritos desde base de datos real SQL Server
     syncMyList();
 
     // Iniciar polling de notificaciones reales si está logeado
     if (localStorage.getItem('isLoggedIn') === 'true') {
+        syncSessionStatus();
         fetchNotifications();
         setInterval(fetchNotifications, 5000); // Refresco cada 5 segundos
     }

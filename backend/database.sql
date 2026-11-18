@@ -37,7 +37,7 @@ CREATE TABLE roles (
     name VARCHAR(50) NOT NULL UNIQUE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT INTO roles (name) VALUES ('user'), ('superadmin');
+INSERT INTO roles (name) VALUES ('user'), ('superadmin'), ('moderator'), ('streamer');
 
 -- =========================================
 -- USUARIOS
@@ -53,7 +53,24 @@ CREATE TABLE users (
     profile_background   VARCHAR(500),
     last_username_change DATETIME     NULL,
     created_at           DATETIME     DEFAULT CURRENT_TIMESTAMP,
+    banned_until         DATETIME     NULL,
+    ban_reason           VARCHAR(255) NULL,
     CONSTRAINT FK_Users_Role FOREIGN KEY (role_id) REFERENCES roles(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================================
+-- REGISTRO DE MODERACIÓN
+-- =========================================
+CREATE TABLE moderation_log (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    actor_id    INT NULL,
+    action      VARCHAR(50)  NOT NULL,
+    target_type VARCHAR(30)  NOT NULL,
+    target_id   INT NULL,
+    detail      VARCHAR(500) NULL,
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX IX_ModLog_Created (created_at),
+    CONSTRAINT FK_ModLog_Actor FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- =========================================

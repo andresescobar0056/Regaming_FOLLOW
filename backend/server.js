@@ -20,6 +20,7 @@ const rankingsRoutes = require('./routes/rankings.routes');
 const notificationsRoutes = require('./routes/notifications.routes');
 const friendsRoutes       = require('./routes/friends.routes');
 const chatRoutes          = require('./routes/chat.routes');
+const adminRoutes         = require('./routes/admin.routes');
 
 const app = express();
 
@@ -58,6 +59,7 @@ app.use('/api/user-games', userGamesRoutes);
 app.use('/api/notifications', notificationsRoutes);
 app.use('/api/friends',       friendsRoutes);
 app.use('/api/chat',          chatRoutes);
+app.use('/api/admin',         adminRoutes);
 // Servir archivos estáticos se hace directamente
 // uploads y raíz se configuran abajo
 

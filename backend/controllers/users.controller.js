@@ -5,8 +5,10 @@ const getProfile = async (req, res, next) => {
         const userId = req.user.userId;
 
         const [rows] = await pool.query(
-            `SELECT u.id, u.username, u.email, u.score, u.created_at, u.profile_image, u.profile_background, p.dark_mode 
+            `SELECT u.id, u.username, u.email, u.score, u.created_at, u.profile_image, u.profile_background, p.dark_mode,
+                    r.name AS role
              FROM users u
+             JOIN roles r ON r.id = u.role_id
              LEFT JOIN user_preferences p ON u.id = p.user_id
              WHERE u.id = ?`,
             [userId]
@@ -64,9 +66,11 @@ const getUserPublicProfile = async (req, res, next) => {
         const targetUserId = req.params.id;
 
         const [userRows] = await pool.query(
-            `SELECT id, username, score, profile_image, profile_background, created_at
-             FROM users
-             WHERE id = ?`,
+            `SELECT u.id, u.username, u.score, u.profile_image, u.profile_background, u.created_at,
+                    r.name AS role
+             FROM users u
+             JOIN roles r ON r.id = u.role_id
+             WHERE u.id = ?`,
             [targetUserId]
         );
 
@@ -273,8 +277,32 @@ const searchPeople = async (req, res, next) => {
     }
 };
 
+// GET /api/users/streamers — público. Nombres de los streamers, para que el
+// frontend ponga la insignia 𝒱 junto a su nombre en cualquier parte.
+// Se guarda 60 s en memoria porque lo pide cada página.
+let streamersCache = { at: 0, usernames: null };
+const getStreamers = async (req, res, next) => {
+    try {
+        if (!streamersCache.usernames || Date.now() - streamersCache.at > 60 * 1000) {
+            const [rows] = await pool.query(
+                `SELECT u.username FROM users u JOIN roles r ON r.id = u.role_id
+                 WHERE r.name = 'streamer' AND (u.banned_until IS NULL OR u.banned_until <= NOW())`
+            );
+            streamersCache = { at: Date.now(), usernames: rows.map(r => r.username) };
+        }
+        res.set('Cache-Control', 'public, max-age=60');
+        res.json({ success: true, usernames: streamersCache.usernames });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const clearStreamersCache = () => { streamersCache = { at: 0, usernames: null }; };
+
 module.exports = {
     getProfile,
+    getStreamers,
+    clearStreamersCache,
     getTopUsers,
     uploadProfileImage,
     uploadProfileBackground,

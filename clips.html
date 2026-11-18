@@ -97,6 +97,13 @@
                     allClips = response.clips;
                     renderClips(allClips);
                     updateFilterOptions(allClips);
+
+                    // Abrir el clip elegido en la búsqueda del header (clips.html?clip=ID)
+                    const wanted = parseInt(new URLSearchParams(location.search).get('clip'), 10);
+                    if (wanted && !window.__clipFromUrlOpened) {
+                        window.__clipFromUrlOpened = true;
+                        openClipModal(wanted);
+                    }
                 }
             } catch (err) {
                 console.error("Error cargando clips:", err);
@@ -137,7 +144,7 @@
                             <div onclick="window.location.href='profile.html?id=${clip.user_id}'" class="flex items-center gap-3 cursor-pointer group/author">
                                 <img src="${escapeHtml(avatar)}" alt="Avatar" class="w-10 h-10 rounded-full object-cover bg-gray-200 group-hover/author:opacity-85 transition-opacity">
                                 <div>
-                                    <p class="font-bold text-sm text-gray-900 dark:text-white leading-tight group-hover/author:text-primary transition-colors">${escapeHtml(clip.username)}</p>
+                                    <p class="font-bold text-sm text-gray-900 dark:text-white leading-tight group-hover/author:text-primary transition-colors">${escapeHtml(clip.username)}${streamerBadge(clip.username)}</p>
                                     <p class="text-xs text-gray-500">${formatTime(clip.created_at)}</p>
                                 </div>
                             </div>
@@ -391,7 +398,7 @@
                             <div onclick="window.location.href='profile.html?id=${clip.user_id}'" class="flex items-center gap-4 mb-4 cursor-pointer group/modal-author">
                                 <img src="${escapeHtml(clip.profile_image || 'https://api.dicebear.com/7.x/avataaars/svg?seed='+clip.username)}" class="w-12 h-12 rounded-full object-cover group-hover/modal-author:opacity-85 transition-opacity">
                                 <div>
-                                    <h3 class="font-bold text-lg group-hover/modal-author:text-primary transition-colors">${escapeHtml(clip.username)}</h3>
+                                    <h3 class="font-bold text-lg group-hover/modal-author:text-primary transition-colors">${escapeHtml(clip.username)}${streamerBadge(clip.username)}</h3>
                                     <p class="text-gray-500 text-sm">${escapeHtml(clip.game_name)} • ${formatTime(clip.created_at)}</p>
                                 </div>
                             </div>
@@ -439,7 +446,7 @@
                             <img onclick="window.location.href='profile.html?id=${c.user_id}'" src="${escapeHtml(c.profile_image || 'https://api.dicebear.com/7.x/avataaars/svg?seed='+c.username)}" class="w-8 h-8 rounded-full object-cover shrink-0 cursor-pointer hover:opacity-85 transition-opacity">
                             <div>
                                 <p class="text-xs text-gray-500 mb-1">
-                                    <span onclick="window.location.href='profile.html?id=${c.user_id}'" class="font-bold text-gray-900 dark:text-white cursor-pointer hover:text-primary transition-colors">${escapeHtml(c.username)}</span> 
+                                    <span onclick="window.location.href='profile.html?id=${c.user_id}'" class="font-bold text-gray-900 dark:text-white cursor-pointer hover:text-primary transition-colors">${escapeHtml(c.username)}${streamerBadge(c.username)}</span> 
                                     • ${formatTime(c.created_at)}
                                 </p>
                                 <p class="text-sm text-gray-800 dark:text-gray-200">${escapeHtml(c.content)}</p>

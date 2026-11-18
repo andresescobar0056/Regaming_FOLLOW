@@ -404,11 +404,11 @@
 
                 const badgeHtml = daysLeft !== null
                     ? `<div class="bg-gray-50 dark:bg-slate-800 px-3 py-2 rounded-xl text-center mt-3">
-                            <span class="block text-xl font-bold" style="color: var(--primary)">${daysLeft}</span>
+                            <span class="block text-xl font-bold" style="color: var(--primary-ink)">${daysLeft}</span>
                             <span class="text-xs text-gray-500 uppercase tracking-wider">Días restantes</span>
                        </div>`
                     : `<div class="bg-gray-50 dark:bg-slate-800 px-3 py-2 rounded-xl text-center mt-3">
-                            ${yearOnly ? `<span class="block text-xl font-bold" style="color: var(--primary)">${date.slice(0, 4)}</span>` : ''}
+                            ${yearOnly ? `<span class="block text-xl font-bold" style="color: var(--primary-ink)">${date.slice(0, 4)}</span>` : ''}
                             <span class="text-xs text-gray-500 uppercase tracking-wider">${yearOnly ? 'Fecha por confirmar' : 'Fecha TBD'}</span>
                        </div>`;
 

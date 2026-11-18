@@ -4,7 +4,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-const { getProfile, getTopUsers, uploadProfileImage, uploadProfileBackground, getUserPublicProfile, getDashboardStats, searchPeople } = require('../controllers/users.controller');
+const { getProfile, getStreamers, getTopUsers, uploadProfileImage, uploadProfileBackground, getUserPublicProfile, getDashboardStats, searchPeople } = require('../controllers/users.controller');
 const { authMiddleware } = require('../middlewares/auth');
 
 // Configuración de multer para avatar
@@ -46,6 +46,7 @@ router.get('/:id/profile', authMiddleware, getUserPublicProfile);
 router.post('/profile-image', authMiddleware, upload.single('image'), uploadProfileImage);
 router.post('/profile-background', authMiddleware, uploadBackground.single('background'), uploadProfileBackground);
 router.get('/top', getTopUsers); // Público
+router.get('/streamers', getStreamers); // Público: para la insignia 𝒱
 
 module.exports = router;
 

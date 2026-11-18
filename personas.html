@@ -137,7 +137,7 @@
                              onerror="this.onerror=null;this.src=window.defaultAvatar(${jsArg(p.username)})"
                              class="w-16 h-16 rounded-2xl object-cover border-2 border-primary/30 group-hover:border-primary transition flex-shrink-0">
                         <div class="min-w-0">
-                            <p class="text-lg font-bold text-white truncate group-hover:text-primary transition">${escapeHtml(p.username)}</p>
+                            <p class="text-lg font-bold text-white truncate group-hover:text-primary transition">${escapeHtml(p.username)}${streamerBadge(p.username)}</p>
                             <p class="text-sm text-gray-400">⭐ ${Number(p.score) || 0} pts · ${p.friends_count} amigo${p.friends_count === 1 ? '' : 's'}</p>
                             ${received || `<p class="text-xs text-gray-500">Miembro desde ${escapeHtml(memberSince(p.member_since))}</p>`}
                         </div>

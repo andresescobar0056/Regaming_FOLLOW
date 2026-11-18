@@ -155,7 +155,7 @@
         <!-- Mis Juegos (Oculta por defecto) -->
         <section id="my-list-section" class="mt-16 hidden transition-all duration-500 opacity-0 transform -translate-y-4">
             <div class="flex justify-between items-center mb-8">
-                <h2 id="list-section-title" class="text-3xl font-bold flex items-center gap-3" style="color: var(--primary);">
+                <h2 id="list-section-title" class="text-3xl font-bold flex items-center gap-3" style="color: var(--primary-ink);">
                     Mis Juegos
                 </h2>
             </div>
@@ -260,7 +260,7 @@
                         // Actualizar textos e imágenes
                         document.getElementById('profile-title').textContent = `Perfil de Gamer`;
                         document.getElementById('profile-subtitle').textContent = `Conoce a ${profile.username}`;
-                        document.getElementById('profile-username').textContent = profile.username;
+                        document.getElementById('profile-username').innerHTML = escapeHtml(profile.username) + streamerBadge(profile.username);
                         
                         // Actualizar Banner
                         document.getElementById('profile-banner-score').textContent = `Score: ${profile.score} pts`;
@@ -352,7 +352,7 @@
                     const data = await window.apiFetch('/api/users/profile');
                     if (data.success && data.profile) {
                         const profile = data.profile;
-                        document.getElementById('profile-username').textContent = profile.username;
+                        document.getElementById('profile-username').innerHTML = escapeHtml(profile.username) + streamerBadge(profile.username);
                         document.getElementById('profile-email').textContent = profile.email;
                         
                         // Actualizar Banner
@@ -1027,7 +1027,7 @@
                     <img src="${escapeHtml(avatar)}" alt="${escapeHtml(f.username)}"
                          class="w-11 h-11 rounded-2xl object-cover border border-white/10 flex-shrink-0">
                     <div class="flex-1 min-w-0">
-                        <p class="text-white font-semibold text-sm truncate">${escapeHtml(f.username)}</p>
+                        <p class="text-white font-semibold text-sm truncate">${escapeHtml(f.username)}${streamerBadge(f.username)}</p>
                         ${score}
                     </div>
                     <a href="profile.html?id=${f.id}"

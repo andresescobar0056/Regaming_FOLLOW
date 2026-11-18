@@ -360,7 +360,7 @@
                                         <div class="w-8 h-8 rounded-full bg-gradient-to-br ${avatar.gradient} flex items-center justify-center text-black font-bold text-xs font-mono shadow shrink-0">
                                             ${escapeHtml(avatar.initials)}
                                         </div>
-                                        <span class="text-xs font-bold text-white truncate shrink-0">${escapeHtml(p.sender_username)}</span>
+                                        <span class="text-xs font-bold text-white truncate shrink-0">${escapeHtml(p.sender_username)}${streamerBadge(p.sender_username)}</span>
                                     </div>
                                     <button onclick="acceptFriendRequestReal(event, ${p.sender_id}, ${p.id}, ${jsArg(p.sender_username)})" class="px-2.5 py-1 bg-primary text-black rounded-lg text-[10px] font-bold hover:bg-primary-dark transition cursor-pointer shrink-0 shadow shadow-primary/10">
                                         Aceptar
@@ -469,7 +469,7 @@
                             </div>
                             <!-- Info -->
                             <div class="min-w-0">
-                                <h3 class="text-sm font-bold text-white truncate leading-tight">${escapeHtml(f.username)}</h3>
+                                <h3 class="text-sm font-bold text-white truncate leading-tight">${escapeHtml(f.username)}${streamerBadge(f.username)}</h3>
                                 <span class="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">
                                     <span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block animate-pulse"></span>
                                     <span>Amigo</span>
@@ -557,7 +557,7 @@
                     <label class="flex items-center justify-between p-2 hover:bg-white/5 rounded-xl cursor-pointer transition select-none">
                         <div class="flex items-center gap-3">
                             ${avatarHTML}
-                            <span class="text-sm font-bold text-white">${escapeHtml(f.username)}</span>
+                            <span class="text-sm font-bold text-white">${escapeHtml(f.username)}${streamerBadge(f.username)}</span>
                         </div>
                         <input type="checkbox" name="group-friend-check" value="${f.id}" ${isChecked} class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary focus:ring-offset-0 bg-[#111] border-white/5 cursor-pointer">
                     </label>
@@ -670,7 +670,7 @@
                     : `<div class="w-10 h-10 rounded-full bg-gradient-to-br ${avatar.gradient} flex items-center justify-center text-black font-bold text-sm font-mono shadow-md">${escapeHtml(avatar.initials)}</div>`;
 
                 const subtitle = isDm && c.other_username
-                    ? `<p class="text-xs text-gray-400 truncate font-semibold">${escapeHtml(c.other_username)}</p>`
+                    ? `<p class="text-xs text-gray-400 truncate font-semibold">${escapeHtml(c.other_username)}${streamerBadge(c.other_username)}</p>`
                     : `<p class="text-xs text-gray-400 truncate font-semibold">Grupo · ${c.participant_count || ''} participantes</p>`;
 
                 const timeString = c.created_at
@@ -856,7 +856,7 @@
                             <div class="flex justify-start items-start gap-2.5">
                                 ${senderAvatarHTML}
                                 <div class="msg-col items-start">
-                                    <span class="msg-name text-gray-400">${escapeHtml(msg.username)}</span>
+                                    <span class="msg-name text-gray-400">${escapeHtml(msg.username)}${streamerBadge(msg.username)}</span>
                                     <div class="msg-bubble-in">${escapeHtml(msg.content)}</div>
                                     <span class="msg-time">${timeStr}</span>
                                 </div>
@@ -1066,7 +1066,7 @@
                         <div class="flex items-center gap-3 min-w-0">
                             ${avatarHTML}
                             <div class="min-w-0">
-                                <span class="text-sm font-bold text-white block truncate leading-tight">${escapeHtml(u.username)}</span>
+                                <span class="text-sm font-bold text-white block truncate leading-tight">${escapeHtml(u.username)}${streamerBadge(u.username)}</span>
                                 <span class="text-[10px] text-gray-500">Score: ${u.score}</span>
                             </div>
                         </div>

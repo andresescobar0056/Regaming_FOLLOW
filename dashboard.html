@@ -267,7 +267,7 @@
                     ? (p.profile_image.startsWith('/') ? p.profile_image : '/' + p.profile_image)
                     : getAvatarUrl();
             }
-            if (nameEl)  nameEl.textContent = p.username || localStorage.getItem('username') || '—';
+            if (nameEl) { const n = p.username || localStorage.getItem('username') || '—'; nameEl.innerHTML = escapeHtml(n) + streamerBadge(n); }
             if (badgeEl && p.score > 0) {
                 badgeEl.classList.remove('hidden');
                 badgeEl.classList.add('flex');

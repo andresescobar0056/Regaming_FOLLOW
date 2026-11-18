@@ -32,13 +32,8 @@
                 <img src="image re copia.png" class="w-10 h-10 object-contain" alt="logo">
                 <a href="index.html" class="logo text-4xl" data-text="Re:gaming">Re:gaming</a>
             </div>
-            <!-- Navegación y Buscador -->
-            <div id="nav-right" class="flex items-center gap-6">
-                <!-- Buscador (navbar derecho) -->
-                <input id="navbar-search" type="text" placeholder="Buscar juegos…" class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-gray-900 dark:text-white text-sm focus:ring-primary focus:border-primary w-full md:w-64 transition" />
-                <!-- Dynamic Navigation Menu populated by main.js -->
-                <div class="flex items-center gap-8 text-lg" id="nav-menu"></div>
-            </div>
+            <!-- Navegación (el buscador global lo inserta main.js en el centro) -->
+            <div class="flex items-center gap-8 text-lg" id="nav-menu"></div>
         </div>
     </nav>
 
@@ -229,9 +224,14 @@
             resetAndLoad();
         });
 
-        // Navbar search (real‑time)
-        document.getElementById('navbar-search').addEventListener('input', debounce(async (e) => {
-            currentQuery = e.target.value.trim();
+        // Búsqueda: la barra global del header filtra esta lista mientras se escribe
+        // (globalsearch.js lanza el evento) y también llega desde otras páginas con ?q=
+        currentQuery = (new URLSearchParams(location.search).get('q') || '').trim();
+        document.addEventListener('regaming:search', debounce((e) => {
+            const q = (e.detail && e.detail.q) || '';
+            if (q === currentQuery) return;
+            currentQuery = q;
+            history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
             resetAndLoad();
         }, 350));
 

@@ -4,6 +4,8 @@ const { JWT_SECRET } = require('../config/jwt');
 const crypto   = require('crypto');
 const { pool } = require('../config/db');
 const { sendVerificationEmail } = require('../config/mailer');
+const { activeBan } = require('../middlewares/auth');
+const { validateAccountFields, findDuplicate, normalizeEmail } = require('../services/accountRules');
 
 // ─── Utilidades ───────────────────────────────────────────────────────────────
 
@@ -18,10 +20,6 @@ function expiresIn24h() {
     return d.toISOString().slice(0, 19).replace('T', ' ');
 }
 
-// ─── Regex compartida (debe coincidir con auth.js del frontend) ───────────────
-const USERNAME_REGEX = /^[a-zA-Z0-9\-_.]+$/;
-// RFC 5322 simplificado — rechaza formatos claramente inválidos
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // REGISTER
@@ -45,101 +43,17 @@ const register = async (req, res, next) => {
             });
         }
 
-        // ── Validación del nombre de usuario ──────────────────────────────────
-        if (username.includes(' ')) {
-            return res.status(400).json({
-                success: false, field: 'username',
-                message: 'El nombre de usuario no puede contener espacios.',
-            });
+        // ── Validación (mismas reglas que la creación desde el panel) ─────────
+        const invalid = validateAccountFields({ username, email, password });
+        if (invalid) {
+            return res.status(400).json({ success: false, ...invalid });
         }
-        if (username.length < 3) {
-            return res.status(400).json({
-                success: false, field: 'username',
-                message: 'El nombre de usuario debe tener al menos 3 caracteres.',
-            });
-        }
-        if (username.length > 20) {
-            return res.status(400).json({
-                success: false, field: 'username',
-                message: 'El nombre de usuario no puede superar los 20 caracteres.',
-            });
-        }
-        if (!USERNAME_REGEX.test(username)) {
-            return res.status(400).json({
-                success: false, field: 'username',
-                message: 'Solo se permiten letras, números, guion (-), guion bajo (_) y punto (.).',
-            });
-        }
-
-        // ── Validación de email ───────────────────────────────────────────────
-        const emailNorm = email.trim().toLowerCase();
-
-        if (!EMAIL_REGEX.test(emailNorm)) {
-            return res.status(400).json({
-                success: false, field: 'email',
-                message: 'El formato del correo electrónico no es válido.',
-            });
-        }
-
-        // ── Validación de contraseña ──────────────────────────────────────────
-        if (password.length < 8) {
-            return res.status(400).json({
-                success: false, field: 'password',
-                message: 'La contraseña debe tener al menos 8 caracteres.',
-            });
-        }
-        if (password.length > 64) {
-            return res.status(400).json({
-                success: false, field: 'password',
-                message: 'La contraseña no puede superar los 64 caracteres.',
-            });
-        }
-        if (!/[A-Z]/.test(password)) {
-            return res.status(400).json({
-                success: false, field: 'password',
-                message: 'La contraseña debe incluir al menos una letra mayúscula.',
-            });
-        }
-        if (!/[a-z]/.test(password)) {
-            return res.status(400).json({
-                success: false, field: 'password',
-                message: 'La contraseña debe incluir al menos una letra minúscula.',
-            });
-        }
-        if (!/[0-9]/.test(password)) {
-            return res.status(400).json({
-                success: false, field: 'password',
-                message: 'La contraseña debe incluir al menos un número.',
-            });
-        }
-        if (!/[^A-Za-z0-9]/.test(password)) {
-            return res.status(400).json({
-                success: false, field: 'password',
-                message: 'La contraseña debe incluir al menos un carácter especial (!@#$%…).',
-            });
-        }
-        // ─────────────────────────────────────────────────────────────────────
+        const emailNorm = normalizeEmail(email);
 
         // ── Comprobación de duplicados ────────────────────────────────────────
-        const [checkRows] = await pool.query(
-            'SELECT id, username, email FROM users WHERE username = ? OR email = ?',
-            [username, emailNorm],
-        );
-
-        if (checkRows.length > 0) {
-            const usernameTaken = checkRows.some(
-                (row) => row.username.toLowerCase() === username.toLowerCase(),
-            );
-            if (usernameTaken) {
-                return res.status(400).json({
-                    success: false, field: 'username',
-                    message: 'Ese nombre de usuario ya está en uso. Elige otro.',
-                });
-            }
-            return res.status(400).json({
-                success: false, field: 'email',
-                message: 'Ese correo electrónico ya está registrado.',
-            });
+        const duplicate = await findDuplicate(username, emailNorm);
+        if (duplicate) {
+            return res.status(400).json({ success: false, ...duplicate });
         }
 
         // ── Crear usuario (sin verificar) ─────────────────────────────────────
@@ -199,7 +113,9 @@ const login = async (req, res, next) => {
 
         // Buscar por username o email
         const [rows] = await pool.query(
-            'SELECT * FROM users WHERE username = ? OR email = ?',
+            `SELECT u.*, r.name AS role_name
+             FROM users u JOIN roles r ON r.id = u.role_id
+             WHERE u.username = ? OR u.email = ?`,
             [username, username],
         );
 
@@ -225,9 +141,24 @@ const login = async (req, res, next) => {
             });
         }
 
-        // Generar JWT
+        // ── Bloquear si la cuenta está suspendida ────────────────────────────
+        const ban = activeBan(user);
+        if (ban) {
+            const until = ban.permanent ? null : new Date(ban.bannedUntil)
+                .toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23' });
+            return res.status(403).json({
+                success: false,
+                ...ban,
+                message: (ban.permanent
+                    ? 'Tu cuenta ha sido suspendida permanentemente.'
+                    : `Tu cuenta está suspendida hasta el ${until}.`)
+                    + (ban.reason ? ` Motivo: ${ban.reason}` : ''),
+            });
+        }
+
+        // Generar JWT (el rol real se vuelve a leer de la BD en cada petición)
         const token = jwt.sign(
-            { userId: user.id, username: user.username, role: user.role_id },
+            { userId: user.id, username: user.username, role: user.role_name },
             JWT_SECRET,
             { expiresIn: process.env.JWT_EXPIRES_IN || '7d' },
         );
@@ -240,6 +171,7 @@ const login = async (req, res, next) => {
                 id:            user.id,
                 username:      user.username,
                 profile_image: user.profile_image,
+                role:          user.role_name,
             },
         });
 

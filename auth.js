@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     localStorage.setItem('isLoggedIn','true');
                     localStorage.setItem('username',  data.user.username);
                     localStorage.setItem('userId',    data.user.id);
+                    localStorage.setItem('role',      data.user.role || 'user');
                     if (data.user.profile_image) {
                         localStorage.setItem('profilePic', data.user.profile_image);
                     } else {
@@ -432,6 +433,7 @@ window.apiFetch = async function(endpoint, options = {}) {
         localStorage.removeItem('isLoggedIn');
         localStorage.removeItem('username');
         localStorage.removeItem('userId');
+        localStorage.removeItem('role');
         window.location.href = 'login.html';
         throw new Error('Sesión expirada');
     }
