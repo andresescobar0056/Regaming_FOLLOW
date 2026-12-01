@@ -13,6 +13,7 @@ cp ./*.css  dist/ 2>/dev/null || true
 for f in ./*.js; do
     base="$(basename "$f")"
     [ "$base" = "server.js" ] && continue
+    [ "$base" = "worker.js" ] && continue
     cp "$f" dist/
 done
 

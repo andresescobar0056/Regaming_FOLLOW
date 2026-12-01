@@ -1,0 +1,12 @@
+{
+  "name": "regaming-follow",
+  "main": "worker.js",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "BACKEND_URL": "https://regaming-follow.onrender.com"
+  }
+}
