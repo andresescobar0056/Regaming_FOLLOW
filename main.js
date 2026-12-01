@@ -567,6 +567,51 @@ function updateNavigation() {
     }
 
     renderMobileMenu(isLoggedIn);
+    renderBottomNav(isLoggedIn);
+}
+
+// ── Barra de navegación inferior (solo celular) ──────────────────────────────
+// Reemplaza al menú ☰ en móvil: Inicio, Juegos, Clips, Ranking, Chat, Perfil.
+function renderBottomNav(isLoggedIn) {
+    if (!document.getElementById('main-nav')) return; // no en páginas de login/registro
+    const here = location.pathname.split('/').pop() || 'index.html';
+
+    // En el Chat (pantalla completa con su input abajo) no va la barra:
+    // conserva su menú ☰ y su layout tal cual.
+    if (here === 'mensajes.html') {
+        document.body.classList.remove('has-bottom-nav');
+        document.getElementById('bottom-nav')?.remove();
+        return;
+    }
+    document.body.classList.add('has-bottom-nav');
+
+    let bar = document.getElementById('bottom-nav');
+    if (!bar) {
+        bar = document.createElement('nav');
+        bar.id = 'bottom-nav';
+        bar.className = 'md:hidden';
+        bar.setAttribute('aria-label', 'Navegación');
+        document.body.appendChild(bar);
+    }
+
+    // [href, etiqueta, SVG interno de Lucide]
+    const ITEMS = [
+        ['index.html', 'Inicio', '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
+        ['games.html', 'Juegos', '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>'],
+        ['clips.html', 'Clips', '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>'],
+        ['rankings.html', 'Ranking', '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'],
+        ['mensajes.html', 'Chats', '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2Z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>'],
+        [isLoggedIn ? 'profile.html' : 'login.html', 'Perfil', '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>'],
+    ];
+
+    bar.innerHTML = ITEMS.map(([href, label, icon]) => {
+        const active = here === href || (label === 'Perfil' && here === 'profile.html');
+        return `
+            <a href="${href}" class="bn-item${active ? ' is-active' : ''}"${active ? ' aria-current="page"' : ''}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
+                <span>${label}</span>
+            </a>`;
+    }).join('');
 }
 
 // ── Menú ☰ para celular ──────────────────────────────────────────────────────

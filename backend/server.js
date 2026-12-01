@@ -76,7 +76,7 @@ const PUBLIC_EXTENSIONS = new Set([
     '.html', '.css', '.js', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.ico',
     '.mp4', '.webm', '.woff', '.woff2', '.ttf',
 ]);
-const PRIVATE_ROOT_FILES = new Set(['server.js', 'setup.js']);
+const PRIVATE_ROOT_FILES = new Set(['server.js']);
 
 app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();

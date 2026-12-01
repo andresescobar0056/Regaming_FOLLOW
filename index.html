@@ -19,8 +19,12 @@
             }
         }
     </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="bubbles.css">
+    <link rel="stylesheet" href="home.css">
 </head>
 
 <body class="bg-black min-h-screen">
@@ -46,53 +50,95 @@
         </div>
     </nav>
 
-    <main class="max-w-7xl mx-auto px-6 relative z-10">
-        <!-- Hero -->
-        <div class="hero-section pt-20 pb-24 text-center relative z-10">
-            <p class="text-lg md:text-xl text-gray-400 font-medium mb-3 tracking-widest uppercase">
-                Bienvenido a
-            </p>
-            <h1 class="logo text-6xl sm:text-7xl md:text-8xl lg:text-[6.5rem] font-bold tracking-tighter" data-text="Re:gaming">
-                Re:gaming
-            </h1>
-            <p class="text-xl text-gray-400 max-w-2xl mx-auto mt-6 leading-relaxed">
-                Todo tu mundo gamer, en un solo lugar<br>
-                <span class="text-[#C8A2FF] font-semibold">Re:vive. Re:juega. <span class="logo-glitch" data-text="Re:Gaming">Re:Gaming</span></span>
-            </p>
-            <div class="flex items-center justify-center gap-4 mt-10">
-                <a href="games.html" class="btn-primary px-8 py-4 text-base font-bold rounded-2xl">
-                    Explorar Juegos
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+        <!-- Hero: pantalla de título -->
+        <section class="hero-section title-screen" aria-label="Bienvenida">
+            <div class="title-screen__intro">
+                <p class="hud-label title-screen__boot"><span class="dot" aria-hidden="true"></span>Bienvenido a</p>
+                <h1 class="logo title-screen__logo font-bold tracking-tighter" data-text="Re:gaming">Re:gaming</h1>
+                <p class="title-screen__tagline">
+                    Todo tu mundo gamer, en un solo lugar.<br>
+                    <strong>Re:vive. Re:juega. <span class="logo-glitch" data-text="Re:Gaming">Re:Gaming</span></strong>
+                </p>
+
+                <!-- Escritorio: menú tipo pantalla de inicio -->
+                <div role="navigation" aria-label="Menú de inicio" class="start-menu-wrap">
+                    <ul class="start-menu" id="start-menu">
+                        <li><a href="games.html" class="is-selected"><span class="cursor" aria-hidden="true">▸</span><span class="label">Explorar juegos</span><span class="hint">Catálogo</span></a></li>
+                        <li><a href="rankings.html"><span class="cursor" aria-hidden="true">▸</span><span class="label">Ver rankings</span><span class="hint">Top jugadores</span></a></li>
+                        <li><a href="clips.html"><span class="cursor" aria-hidden="true">▸</span><span class="label">Clips</span><span class="hint">Comunidad</span></a></li>
+                        <li><a href="personas.html"><span class="cursor" aria-hidden="true">▸</span><span class="label">Buscar personas</span><span class="hint">Amigos</span></a></li>
+                    </ul>
+                </div>
+                <p class="start-menu__keys hud-label hidden md:flex" aria-hidden="true">
+                    <span><span class="kbd">↑</span> <span class="kbd">↓</span> elegir</span>
+                    <span><span class="kbd">Enter</span> entrar</span>
+                </p>
+                <!-- Móvil: un solo botón, como la referencia -->
+                <a href="games.html" class="start-cta">Explorar juegos
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
                 </a>
-                <a href="rankings.html" class="px-8 py-4 text-base font-bold rounded-2xl border border-white/20 text-white hover:border-primary hover:text-primary transition-all duration-300">
-                    Ver Rankings
-                </a>
+            </div>
+
+            <!-- Monitor con el destacado del momento (se llena desde /api/games/featured) -->
+            <a href="#featured-section" class="crt" id="hero-screen" aria-label="Ver el destacado del momento">
+                <div class="crt__screen">
+                    <div class="crt__bg" id="hero-screen-bg" aria-hidden="true"></div>
+                    <div class="crt__nosignal" id="hero-screen-nosignal"><span>CARGANDO…</span></div>
+                    <img class="crt__img" id="hero-screen-img" alt="">
+                    <div class="crt__hud crt__hud--top">
+                        <span class="crt__live">En pantalla</span>
+                        <span id="hero-screen-type">Destacado</span>
+                    </div>
+                    <div class="crt__hud crt__hud--bottom">
+                        <span class="crt__name" id="hero-screen-name">Re:gaming</span>
+                        <span class="crt__tag" id="hero-screen-tag"></span>
+                    </div>
+                </div>
+                <div class="crt__base">
+                    <span class="crt__leds" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="crt__press">Press start</span>
+                </div>
+            </a>
+        </section>
+
+        <!-- Selector de modo: atajo a las categorías del catálogo -->
+        <div class="mode-select" role="group" aria-label="Elegir categoría de juegos">
+            <span class="hud-label">Modo</span>
+            <div class="mode-chips" id="mode-chips">
+                <button type="button" class="mode-chip" data-cat="popular" aria-pressed="true">Populares</button>
+                <button type="button" class="mode-chip" data-cat="new" aria-pressed="false">Nuevos</button>
+                <button type="button" class="mode-chip" data-cat="top" aria-pressed="false">Mejor valorados</button>
+                <button type="button" class="mode-chip" data-cat="trending" aria-pressed="false">Tendencias</button>
+                <button type="button" class="mode-chip" data-cat="upcoming" aria-pressed="false">Próximamente</button>
+                <button type="button" class="mode-chip" data-cat="discount" aria-pressed="false">En descuento</button>
             </div>
         </div>
 
         <!-- Juegos Populares (RAWG) -->
-        <section class="mb-20">
-<div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
-    <h2 class="text-3xl sm:text-4xl font-bold flex items-center gap-3">Juegos Populares</h2>
-    <div class="flex flex-col items-stretch sm:items-end">
-        <div class="flex flex-wrap sm:justify-end gap-2">
-        <!-- Moneda de los precios -->
-        <select id="home-currency-select" aria-label="Moneda" class="flex-1 sm:flex-none min-w-0 bg-gray-100 dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-gray-900 dark:text-white text-sm rounded-xl p-2 focus:ring-primary focus:border-primary"></select>
-        <!-- Dropdown de Categorías -->
-        <select id="game-explorer-select" class="flex-1 sm:flex-none min-w-0 bg-gray-100 dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-gray-900 dark:text-white text-sm rounded-xl p-2 focus:ring-primary focus:border-primary">
-            <option value="popular">Juegos Populares</option>
-            <option value="new">Nuevos Lanzamientos</option>
-            <option value="top">Mejor Valorados</option>
-            <option value="trending">Tendencias</option>
-            <option value="upcoming">Próximamente</option>
-            <option value="discount">Juegos en Descuento</option>
-        </select>
-        </div>
-        <!-- Botón Ver todos -->
-        <a href="games.html" class="mt-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white font-medium rounded-lg transition text-center">
-            Ver todos →
-        </a>
-    </div>
-</div>
+        <section class="home-section" id="catalog-section">
+            <div class="section-head">
+                <div class="section-head__titles">
+                    <!-- main.js cambia este título según la categoría elegida -->
+                    <h2>Juegos Populares</h2>
+                    <p class="section-head__sub">Precios en tu moneda y ofertas del momento. Pulsa + para guardar un juego en tu lista.</p>
+                </div>
+                <div class="catalog-controls">
+                    <!-- Moneda de los precios -->
+                    <select id="home-currency-select" aria-label="Moneda"></select>
+                    <!-- Dropdown de Categorías -->
+                    <select id="game-explorer-select" aria-label="Categoría">
+                        <option value="popular">Juegos Populares</option>
+                        <option value="new">Nuevos Lanzamientos</option>
+                        <option value="top">Mejor Valorados</option>
+                        <option value="trending">Tendencias</option>
+                        <option value="upcoming">Próximamente</option>
+                        <option value="discount">Juegos en Descuento</option>
+                    </select>
+                    <!-- Botón Ver todos -->
+                    <a href="games.html" class="see-all">Ver todos <span aria-hidden="true">→</span></a>
+                </div>
+            </div>
 
             <div id="games-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
                 <!-- Se inyectan los juegos populares desde main.js -->
@@ -100,20 +146,21 @@
         </section>
 
         <!-- Destacado Dinámico (Juego o Personaje) -->
-        <section class="mb-20" id="featured-section">
-            <div class="flex justify-between items-center mb-8">
-                <!-- Título dinámico: cambia según el tipo de contenido -->
-                <h2 class="text-4xl font-bold flex items-center gap-3" id="featured-section-title">
-                    ✨ Destacado
-                </h2>
+        <section class="home-section" id="featured-section">
+            <div class="section-head">
+                <div class="section-head__titles">
+                    <p class="hud-label"><b>●</b> En pantalla ahora</p>
+                    <!-- Título dinámico: cambia según el tipo de contenido -->
+                    <h2 id="featured-section-title">Destacado</h2>
+                </div>
                 <!-- Subtítulo dinámico -->
-                <p class="text-sm text-gray-400 hidden md:block" id="featured-section-subtitle"></p>
+                <p class="section-head__sub hidden md:block" id="featured-section-subtitle"></p>
             </div>
 
             <!-- Skeleton de carga -->
-            <div id="featured-skeleton" class="card overflow-hidden flex flex-col md:flex-row shadow-2xl animate-pulse">
-                <div class="w-full md:w-2/5 bg-gray-800 min-h-[300px]"></div>
-                <div class="w-full md:w-3/5 p-10 flex flex-col justify-center gap-4">
+            <div id="featured-skeleton" class="feature-card hud-frame animate-pulse">
+                <div class="feature-card__media"></div>
+                <div class="feature-card__body">
                     <div class="h-8 bg-gray-800 rounded-xl w-3/4"></div>
                     <div class="h-4 bg-gray-800 rounded-xl w-full"></div>
                     <div class="h-4 bg-gray-800 rounded-xl w-5/6"></div>
@@ -123,9 +170,9 @@
             </div>
 
             <!-- Contenido real (oculto hasta que cargue) -->
-            <div id="featured-card" class="card overflow-hidden flex flex-col md:flex-row shadow-2xl hidden">
+            <div id="featured-card" class="feature-card hud-frame hidden">
                 <!-- Imagen -->
-                <div class="w-full md:w-2/5 bg-gray-900 min-h-[300px] flex items-center justify-center relative overflow-hidden">
+                <div class="feature-card__media flex items-center justify-center">
                     <!-- Fondo desenfocado de la misma imagen (para personajes de cuerpo entero) -->
                     <div id="featured-img-bg" aria-hidden="true"
                          class="absolute inset-0 bg-cover bg-center scale-110 blur-md opacity-50 brightness-50"></div>
@@ -138,22 +185,22 @@
                         <span id="featured-rating" class="text-white font-bold text-lg"></span>
                     </div>
                     <!-- Badge tipo (juego / personaje) -->
-                    <div id="featured-type-badge" class="absolute bottom-4 left-4 bg-primary/20 backdrop-blur-md px-3 py-1.5 rounded-xl border border-primary/30 text-primary text-xs font-bold shadow-lg"></div>
+                    <div id="featured-type-badge" class="absolute bottom-4 left-4 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-[#C8A2FF]/40 text-[#C8A2FF] text-xs font-bold shadow-lg"></div>
                 </div>
 
                 <!-- Contenido textual -->
-                <div class="w-full md:w-3/5 p-10 flex flex-col justify-center">
+                <div class="feature-card__body">
                     <!-- Nombre -->
-                    <h3 id="featured-title" class="text-4xl font-bold mb-2 leading-tight"></h3>
+                    <h3 id="featured-title" class="feature-card__title"></h3>
                     <!-- Dato secundario (juego de origen para personajes / géneros para juegos) -->
-                    <p id="featured-secondary" class="text-primary font-semibold mb-4 text-base"></p>
+                    <p id="featured-secondary" class="feature-card__secondary"></p>
                     <!-- Descripción en español -->
-                    <p id="featured-description" class="text-gray-400 text-base leading-relaxed mb-2 line-clamp-4"></p>
-                    <p id="featured-source" class="hidden text-xs text-gray-500 mb-6"></p>
+                    <p id="featured-description" class="feature-card__desc line-clamp-4"></p>
+                    <p id="featured-source" class="hidden text-xs text-gray-500"></p>
                     <!-- Metadata -->
-                    <ul id="featured-meta" class="list-none space-y-1.5 text-gray-400 text-sm mb-8"></ul>
+                    <ul id="featured-meta" class="feature-card__meta"></ul>
                     <!-- CTA -->
-                    <div>
+                    <div class="pt-2">
                         <button id="featured-cta"
                             class="btn-primary px-8 py-4 text-base font-bold rounded-2xl inline-flex items-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
@@ -167,12 +214,16 @@
         </section>
 
         <!-- Próximos Lanzamientos -->
-        <section class="mb-20">
-            <div class="flex justify-between items-center mb-8">
-                <h2 class="text-4xl font-bold flex items-center gap-3">Próximos Lanzamientos</h2>
+        <section class="home-section" id="releases-section">
+            <div class="section-head">
+                <div class="section-head__titles">
+                    <p class="hud-label">Cuenta regresiva</p>
+                    <h2>Próximos Lanzamientos</h2>
+                </div>
+                <p class="section-head__sub">Días que faltan desde hoy hasta la fecha de salida anunciada.</p>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="upcoming-releases">
-                <!-- Se inyecta por JS simulando RAWG API -->
+            <div class="countdown-grid" id="upcoming-releases">
+                <!-- Se inyecta por JS desde /api/games/upcoming -->
             </div>
         </section>
     </main>
@@ -213,7 +264,37 @@
                 // Ocultar skeleton silenciosamente si falla
                 document.getElementById('featured-skeleton').classList.add('hidden');
                 document.getElementById('featured-section').classList.add('hidden');
+                // El monitor del hero muestra "sin señal" y lleva al catálogo
+                const screen = document.getElementById('hero-screen');
+                if (screen) {
+                    screen.href = 'games.html';
+                    screen.setAttribute('aria-label', 'Explorar juegos');
+                    document.querySelector('#hero-screen-nosignal span').textContent = 'SIN SEÑAL';
+                    document.getElementById('hero-screen-type').textContent = 'Catálogo';
+                    document.getElementById('hero-screen-tag').textContent = 'Explora el catálogo completo';
+                }
             }
+        }
+
+        /** Muestra el destacado en el monitor del hero (misma petición, sin llamadas extra). */
+        function renderHeroScreen(f, isGame) {
+            const img = document.getElementById('hero-screen-img');
+            if (!img) return;
+            document.getElementById('hero-screen-type').textContent = isGame ? 'Juego destacado' : 'Personaje destacado';
+            document.getElementById('hero-screen-name').textContent = f.name || 'Re:gaming';
+            document.getElementById('hero-screen-tag').textContent = isGame
+                ? (f.genres && f.genres.length ? f.genres.slice(0, 3).join(' · ') : '')
+                : (f.game ? `De: ${f.game}` : '');
+            if (!f.image) return;
+            img.classList.toggle('is-contain', !isGame);
+            img.alt = f.name || '';
+            img.onload = () => {
+                img.classList.add('is-loaded');
+                document.getElementById('hero-screen-nosignal').style.display = 'none';
+            };
+            img.onerror = () => { document.querySelector('#hero-screen-nosignal span').textContent = 'SIN SEÑAL'; };
+            img.src = f.image;
+            document.getElementById('hero-screen-bg').style.backgroundImage = `url(${JSON.stringify(f.image)})`;
         }
 
         /**
@@ -222,6 +303,7 @@
          */
         function renderFeatured(f) {
             const isGame = f.type === 'game';
+            renderHeroScreen(f, isGame);
 
             // ── Título y subtítulo de la sección ──────────────────────────────
             document.getElementById('featured-section-title').textContent =
@@ -299,17 +381,17 @@
                     const releaseDate = new Date(f.released).toLocaleDateString('es-ES', {
                         year: 'numeric', month: 'long', day: 'numeric'
                     });
-                    metaItems.push(`<li><span class="text-gray-500 font-semibold">Lanzamiento:</span> ${releaseDate}</li>`);
+                    metaItems.push(`<li><span>Lanzamiento</span><span>${releaseDate}</span></li>`);
                 }
                 if (f.platforms && f.platforms.length) {
-                    metaItems.push(`<li><span class="text-gray-500 font-semibold">Plataformas:</span> ${escapeHtml(f.platforms.join(', '))}</li>`);
+                    metaItems.push(`<li><span>Plataformas</span><span>${escapeHtml(f.platforms.join(', '))}</span></li>`);
                 }
             } else {
                 if (f.role) {
-                    metaItems.push(`<li><span class="text-gray-500 font-semibold">Rol:</span> ${escapeHtml(f.role)}</li>`);
+                    metaItems.push(`<li><span>Rol</span><span>${escapeHtml(f.role)}</span></li>`);
                 }
                 if (f.game) {
-                    metaItems.push(`<li><span class="text-gray-500 font-semibold">Juego:</span> ${escapeHtml(f.game)}</li>`);
+                    metaItems.push(`<li><span>Juego</span><span>${escapeHtml(f.game)}</span></li>`);
                 }
             }
 
@@ -397,47 +479,91 @@
                     )].sort((a, b) => platformOrder.indexOf(a) - platformOrder.indexOf(b)).join(' · ') || 'Multiplataforma'
                     : 'Multiplataforma';
 
+                const noCover = `<div class="release__nocover">Sin portada</div>`;
                 const coverHtml = image
-                    ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" class="w-full h-36 object-cover"
-                            onerror="this.parentElement.innerHTML='<div class=\\'w-full h-36 flex items-center justify-center bg-gray-200 dark:bg-slate-800 text-gray-400 text-xs\\'>Sin portada</div>'">`
-                    : `<div class="w-full h-36 flex items-center justify-center bg-gray-200 dark:bg-slate-800 text-gray-400 text-xs">Sin portada</div>`;
+                    ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" loading="lazy"
+                            onerror="this.parentElement.querySelector('.release__nocover')||this.insertAdjacentHTML('afterend','<div class=\\'release__nocover\\'>Sin portada</div>');this.remove()">`
+                    : noCover;
 
-                const badgeHtml = daysLeft !== null
-                    ? `<div class="bg-gray-50 dark:bg-slate-800 px-3 py-2 rounded-xl text-center mt-3">
-                            <span class="block text-xl font-bold" style="color: var(--primary-ink)">${daysLeft}</span>
-                            <span class="text-xs text-gray-500 uppercase tracking-wider">Días restantes</span>
-                       </div>`
-                    : `<div class="bg-gray-50 dark:bg-slate-800 px-3 py-2 rounded-xl text-center mt-3">
-                            ${yearOnly ? `<span class="block text-xl font-bold" style="color: var(--primary-ink)">${date.slice(0, 4)}</span>` : ''}
-                            <span class="text-xs text-gray-500 uppercase tracking-wider">${yearOnly ? 'Fecha por confirmar' : 'Fecha TBD'}</span>
-                       </div>`;
+                // Contador: días restantes, año (fecha sin confirmar) o "TBD"
+                const counterValue = daysLeft !== null
+                    ? `<span class="release__days${daysLeft <= 30 ? ' is-soon' : ''}">${daysLeft}<small>${daysLeft === 1 ? 'día' : 'días'}</small></span>`
+                    : yearOnly
+                        ? `<span class="release__days">${date.slice(0, 4)}</span>`
+                        : `<span class="release__days">TBD</span>`;
+                const counterLabel = daysLeft !== null
+                    ? formatReleaseDate(date)
+                    : (yearOnly ? 'Fecha por confirmar' : 'Fecha TBD');
 
                 const ratingHtml = rating
-                    ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300">&#11088; ${rating}</span>`
+                    ? `<span class="release__rating">★ ${rating}</span>`
                     : '';
 
                 return `
-                    <div class="card overflow-hidden border border-gray-100 dark:border-slate-800 flex flex-col">
-                        <div class="overflow-hidden rounded-t-xl">
+                    <article class="release">
+                        <div class="release__cover">
                             ${coverHtml}
+                            ${ratingHtml}
                         </div>
-                        <div class="p-4 flex flex-col flex-1">
-                            <div class="flex items-start justify-between gap-2 mb-1">
-                                <h3 class="text-sm font-bold leading-tight line-clamp-2">${escapeHtml(title)}</h3>
-                                ${ratingHtml}
-                            </div>
-                            <p class="text-gray-400 text-xs mb-1">${escapeHtml(platforms)}</p>
-                            <p class="text-gray-500 text-xs mb-auto">${yearOnly ? 'Año ' + date.slice(0, 4) : formatReleaseDate(date)}</p>
-                            ${badgeHtml}
+                        <div class="release__body">
+                            <h3 class="release__title">${escapeHtml(title)}</h3>
+                            <p class="release__platforms">${escapeHtml(platforms)}</p>
                         </div>
-                    </div>
+                        <div class="release__counter">
+                            ${counterValue}
+                            <span class="release__date">${counterLabel}</span>
+                        </div>
+                    </article>
                 `;
             }).join('');
+        }
+
+        // ─── Menú de inicio: navegación con flechas, cursor ▸ sigue al foco ───
+        function initStartMenu() {
+            const menu = document.getElementById('start-menu');
+            if (!menu) return;
+            const items = [...menu.querySelectorAll('a')];
+            const select = (el) => items.forEach(a => a.classList.toggle('is-selected', a === el));
+            items.forEach(a => {
+                a.addEventListener('mouseenter', () => select(a));
+                a.addEventListener('focus', () => select(a));
+            });
+            menu.addEventListener('keydown', (e) => {
+                const i = items.indexOf(document.activeElement);
+                if (i < 0) return;
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const next = items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+                    next.focus();
+                }
+            });
+        }
+
+        // ─── Selector de modo: los chips manejan el mismo <select> de categorías ───
+        function initModeChips() {
+            const chips = [...document.querySelectorAll('#mode-chips .mode-chip')];
+            const select = document.getElementById('game-explorer-select');
+            if (!chips.length || !select) return;
+            const sync = () => chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.cat === select.value)));
+            chips.forEach(chip => chip.addEventListener('click', () => {
+                if (select.value !== chip.dataset.cat) {
+                    select.value = chip.dataset.cat;
+                    // main.js escucha "change" en el select y recarga el catálogo
+                    select.dispatchEvent(new Event('change'));
+                }
+                sync();
+                document.getElementById('catalog-section')
+                    ?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+            }));
+            select.addEventListener('change', sync);
+            sync();
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             fetchFeaturedGame();
             fetchReleases();
+            initStartMenu();
+            initModeChips();
         });
     </script>
 
