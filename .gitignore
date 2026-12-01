@@ -23,3 +23,6 @@ backend/check_*.js
 chat_*.md
 Thumbs.db
 desktop.ini
+
+# Build de Cloudflare Pages
+dist/

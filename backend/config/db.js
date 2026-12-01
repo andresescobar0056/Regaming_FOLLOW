@@ -10,7 +10,10 @@ const pool = mysql.createPool({
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
-    timezone: 'Z'
+    timezone: 'Z',
+    // TLS para MySQL en la nube (TiDB Serverless, Aiven, PlanetScale…).
+    // Se activa con DB_SSL=true en las variables de entorno del host.
+    ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
 });
 
 // Verificar conexión al iniciar
