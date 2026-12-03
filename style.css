@@ -514,6 +514,19 @@ body.light .ranking-card {
     outline: none !important;
 }
 
+/* Personajes: mostrar la figura completa (sin recortar la cabeza) sobre el
+   fondo desenfocado, en vez del recorte "cover" que usan las portadas. */
+.ranking-card img.ranking-char {
+    object-fit: contain !important;
+}
+/* El fondo desenfocado del personaje sí debe cubrir todo el recuadro. */
+.ranking-card > div:first-child > div[aria-hidden="true"] {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 208px !important;
+}
+
 .ranking-card > div:last-child {
     background-color: #0a0a0a !important;
     padding: 24px !important;

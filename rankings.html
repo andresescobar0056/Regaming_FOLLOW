@@ -274,7 +274,7 @@
                 // Personajes: imagen completa sobre fondo desenfocado (no cortar la cabeza)
                 const imageHtml = isCharacter
                     ? `<div class="absolute inset-0 bg-cover bg-center scale-110 blur-md opacity-50 brightness-50" style="background-image:url(${jsArg(item.image)})" aria-hidden="true"></div>
-                       <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="relative w-full h-52 object-contain transition-transform duration-500 group-hover:scale-105">`
+                       <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="ranking-char relative w-full h-52 object-contain transition-transform duration-500 group-hover:scale-105">`
                     : `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-52 object-cover transition-transform duration-500 group-hover:scale-110">`;
 
                 const plats = platformsHtml(item.platforms);
@@ -369,10 +369,15 @@
                     const winners = cycle.winners.map(w => {
                         const cat = RANKING_CATEGORIES[w.category] || { label: w.category, color: 'bg-white/10 text-white' };
                         const plats = platformsHtml(w.platforms);
+                        const isChar = w.category === 'personajes';
+                        const blurBg = isChar
+                            ? `<div class="absolute inset-0 bg-cover bg-center scale-110 blur-md opacity-50 brightness-50" style="background-image:url(${jsArg(w.image)})" aria-hidden="true"></div>`
+                            : '';
                         return `
                             <div class="card overflow-hidden group">
                                 <div class="relative overflow-hidden bg-gray-900 h-36">
-                                    <img src="${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}" class="w-full h-36 object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.style.display='none'">
+                                    ${blurBg}
+                                    <img src="${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}" class="relative w-full h-36 ${isChar ? 'object-contain' : 'object-cover'} transition-transform duration-500 group-hover:scale-105" onerror="this.style.display='none'">
                                     <span class="absolute top-2 right-2 z-10 text-[11px] sm:text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg ${cat.color}">${escapeHtml(cat.label)}</span>
                                     <div class="absolute top-2 left-2 z-10 text-lg">🏆</div>
                                     ${plats ? `<div class="absolute bottom-2 left-2 z-10 bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg border border-white/10">${plats}</div>` : ''}
