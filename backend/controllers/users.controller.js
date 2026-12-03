@@ -41,6 +41,19 @@ const getTopUsers = async (req, res, next) => {
     }
 };
 
+// Guarda (o reemplaza) una imagen del usuario como BLOB en la tabla user_images
+// y devuelve la URL pública desde la que se sirve. Un ?v=<timestamp> al final
+// evita que el navegador muestre la imagen vieja en caché tras cambiarla.
+const guardarImagen = async (userId, kind, file) => {
+    await pool.query(
+        `INSERT INTO user_images (user_id, kind, mime, data) VALUES (?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE mime = VALUES(mime), data = VALUES(data)`,
+        [userId, kind, file.mimetype, file.buffer]
+    );
+    const slug = kind === 'avatar' ? 'avatar' : 'background';
+    return `/api/users/${userId}/${slug}?v=${Date.now()}`;
+};
+
 const uploadProfileImage = async (req, res, next) => {
     try {
         if (!req.file) {
@@ -48,7 +61,7 @@ const uploadProfileImage = async (req, res, next) => {
         }
 
         const userId = req.user.userId;
-        const imageUrl = `/uploads/profile/${req.file.filename}`;
+        const imageUrl = await guardarImagen(userId, 'avatar', req.file);
 
         await pool.query(
             'UPDATE users SET profile_image = ? WHERE id = ?',
@@ -60,6 +73,29 @@ const uploadProfileImage = async (req, res, next) => {
         next(error);
     }
 };
+
+// Sirve una imagen guardada en la base de datos. Pública (la carga <img>).
+const servirImagen = (kind) => async (req, res, next) => {
+    try {
+        const [rows] = await pool.query(
+            'SELECT mime, data FROM user_images WHERE user_id = ? AND kind = ?',
+            [req.params.id, kind]
+        );
+        if (rows.length === 0) {
+            return res.status(404).json({ success: false, message: 'Imagen no encontrada' });
+        }
+        res.set('Content-Type', rows[0].mime);
+        // La URL cambia (?v=timestamp) cada vez que se sube una nueva, así que
+        // se puede cachear de forma agresiva sin mostrar la antigua.
+        res.set('Cache-Control', 'public, max-age=31536000, immutable');
+        res.send(rows[0].data);
+    } catch (error) {
+        next(error);
+    }
+};
+
+const getProfileImage = servirImagen('avatar');
+const getProfileBackground = servirImagen('background');
 
 const getUserPublicProfile = async (req, res, next) => {
     try {
@@ -103,7 +139,7 @@ const uploadProfileBackground = async (req, res, next) => {
         }
 
         const userId = req.user.userId;
-        const backgroundUrl = `/uploads/background/${req.file.filename}`;
+        const backgroundUrl = await guardarImagen(userId, 'background', req.file);
 
         await pool.query(
             'UPDATE users SET profile_background = ? WHERE id = ?',
@@ -306,6 +342,8 @@ module.exports = {
     getTopUsers,
     uploadProfileImage,
     uploadProfileBackground,
+    getProfileImage,
+    getProfileBackground,
     getUserPublicProfile,
     getDashboardStats,
     searchPeople,
