@@ -24,5 +24,6 @@ chat_*.md
 Thumbs.db
 desktop.ini
 
-# Build de Cloudflare Pages
-dist/
+# Build de Cloudflare (se versiona para que `npx wrangler deploy` publique
+# el frontend actualizado; regenerar con `bash build-pages.sh`).
+# dist/

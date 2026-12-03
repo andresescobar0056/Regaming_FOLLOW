@@ -1,0 +1,296 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Re:gaming – Todos los Juegos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#C8A2FF',
+                        'primary-dark': '#A575EB',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="bubbles.css">
+</head>
+<body class="bg-black text-white min-h-screen relative overflow-x-hidden">
+    <!-- Partículas de fondo (se reutiliza del proyecto) -->
+    <div id="bubbles-container"></div>
+
+    <!-- NAVBAR -->
+    <nav id="main-nav" class="nav-scrolled border-b bg-white/90 dark:bg-black backdrop-blur-md sticky top-0 z-50 transition-all duration-500">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img src="image re copia.png" class="w-10 h-10 object-contain" alt="logo">
+                <a href="index.html" class="logo text-4xl" data-text="Re:gaming">Re:gaming</a>
+            </div>
+            <!-- Navegación (el buscador global lo inserta main.js en el centro) -->
+            <div class="flex items-center gap-8 text-lg" id="nav-menu"></div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Filtros -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <select id="filter-select" class="flex-1 sm:flex-none min-w-0 bg-gray-800 border border-gray-600 text-gray-200 rounded-xl p-2 focus:ring-primary focus:border-primary">
+                    <option value="popular">Más relevantes</option>
+                    <option value="rating">Mejor puntuados</option>
+                    <option value="discount">En descuento</option>
+                    <option value="released_desc">Más recientes</option>
+                    <option value="released_asc">Más antiguos</option>
+                    <option value="name">A‑Z</option>
+                </select>
+                <!-- Moneda de los precios -->
+                <select id="currency-select" aria-label="Moneda" class="flex-1 sm:flex-none min-w-0 bg-gray-800 border border-gray-600 text-gray-200 rounded-xl p-2 focus:ring-primary focus:border-primary"></select>
+            </div>
+        </div>
+
+        <!-- Contenedor de tarjetas -->
+        <div id="games-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+            <!-- Las tarjetas se insertan con JS -->
+        </div>
+
+        <div id="loader" class="text-center py-8 hidden text-gray-400">Cargando más juegos…</div>
+        <div id="end-msg" class="text-center py-8 hidden text-gray-400">🎉 No hay más juegos.</div>
+    </main>
+
+    <script src="modal.js"></script>
+    <script src="main.js"></script>
+    <script>
+        const token = localStorage.getItem('token') || '';
+        const PAGE_SIZE = 20;
+        let currentPage = 1;
+        let loading = false;
+        let hasMore = true;
+        let currentFilter = 'popular';
+        let currentQuery = '';
+
+        const debounce = (fn, delay) => {
+            let t;
+            return (...args) => {
+                clearTimeout(t);
+                t = setTimeout(() => fn.apply(this, args), delay);
+            };
+        };
+
+        const buildUrl = () => {
+            const base = currentQuery ? `/api/games/search?q=${encodeURIComponent(currentQuery)}` : `/api/games`;
+            const params = new URLSearchParams();
+            params.append('page', currentPage);
+            params.append('pageSize', PAGE_SIZE);
+            if (!currentQuery) params.append('sort', currentFilter);
+            params.append('currency', getCurrency());
+            return `${base}?${params.toString()}`;
+        };
+
+        const fetchGames = async () => {
+            try {
+                const res = await fetch(buildUrl(), {
+                    headers: { 'Authorization': token ? `Bearer ${token}` : '' }
+                });
+                const data = await res.json();
+                return data;
+            } catch (e) {
+                console.error('Error al obtener juegos', e);
+                return { success: false, games: [] };
+            }
+        };
+
+        const renderGames = (games) => {
+            const container = document.getElementById('games-container');
+            const markup = games.map(g => {
+                if (!g || !g.id || !g.name || !g.background_image) return '';
+                const rating = (g.rating != null && g.rating > 0) ? Number(g.rating).toFixed(2) : null;
+                const ratingDisplay = rating ?? 'Sin valoraciones';
+                const released = g.released || '';
+                const releaseDate = released 
+                    ? new Date(released).toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })
+                    : 'N/A';
+                const safeName = g.name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+                // Descuento y precio (solo juegos en oferta)
+                const discount = g._discount;
+                const discountBadge = discount
+                    ? `<div class="absolute top-4 left-4 bg-green-500 text-black text-xs font-black px-2 py-1 rounded-lg shadow-lg">-${escapeHtml(discount.savings)}%</div>`
+                    : '';
+                // Precio en la moneda elegida (oferta, precio normal o "Gratis")
+                const priceBlock = priceHtml(g);
+
+                return `
+                    <div onclick="window.location.href='game-details.html?id=${g.id}'" class="group cursor-pointer relative flex flex-col bg-[#0f0f0f] text-white rounded-2xl overflow-hidden shadow-lg border border-white/5 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/20">
+                        <!-- Contenedor de Imagen -->
+                        <div class="relative w-full aspect-[16/10] sm:aspect-[3/4] overflow-hidden bg-gray-900">
+                            <div class="absolute inset-0 bg-cover bg-center scale-110 blur-sm opacity-60 brightness-50"
+                                 style="background-image:url(${jsArg(g.background_image)})" aria-hidden="true"></div>
+                            <img src="${escapeHtml(g.background_image)}" alt="${escapeHtml(g.name)}" class="relative w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 drop-shadow-[0_2px_16px_rgba(0,0,0,0.7)]">
+                            
+                            <!-- Overlay gradiente -->
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                            ${discountBadge}
+
+                            <!-- Score Badge -->
+                            <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 flex items-center gap-1.5 shadow-lg">
+                                <span class="text-amber-400 text-sm">${rating ? '★' : ''}</span>
+                                <span class="text-white font-bold text-sm">${ratingDisplay}</span>
+                            </div>
+                        </div>
+
+                        <!-- Contenido -->
+                        <div class="p-5 flex flex-col flex-grow">
+                            <h2 class="text-xl font-bold mb-2 line-clamp-1 text-white" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</h2>
+                            ${positiveReviewsHtml(g)}
+                            
+                            <div class="mt-auto flex items-center justify-between">
+                                <div class="flex flex-col">
+                                    <span class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Lanzamiento</span>
+                                    <span class="text-sm text-gray-300">${releaseDate}</span>
+                                    ${priceBlock}
+                                </div>
+                                
+                                <!-- Botón de Acción (Añadir a Mi Lista) -->
+                                <button id="add-btn-${g.id}" onclick="event.stopPropagation(); addToMyList(${jsArg(g.id)}, ${jsArg(g.name)}, ${jsArg(g.background_image)}, ${jsArg(rating ?? '')}, ${jsArg(released)})" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-300 hover:bg-primary hover:text-black transition-all duration-300 cursor-pointer">
+                                    <svg id="add-icon-${g.id}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 transition-transform duration-300">
+                                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-white/5 flex flex-wrap items-center justify-between gap-x-2 gap-y-2 text-xs font-bold">
+                                <span class="text-primary hover:underline whitespace-nowrap">Ver detalle →</span>
+                                ${steamBuyLinkHtml(g)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            container.insertAdjacentHTML('beforeend', markup);
+            
+            if (typeof updateAddButtonsState === 'function') {
+                updateAddButtonsState();
+            }
+        };
+
+        // Cada cambio de filtro/moneda abre una "generación" nueva; las respuestas
+        // de peticiones anteriores se descartan para no mezclar resultados.
+        let generation = 0;
+        const resetAndLoad = () => {
+            generation++;
+            currentPage = 1;
+            hasMore = true;
+            loading = false;
+            document.getElementById('games-container').innerHTML = '';
+            document.getElementById('end-msg').classList.add('hidden');
+            loadMore();
+        };
+
+        const loadMore = async () => {
+            if (loading || !hasMore) return;
+            loading = true;
+            const gen = generation;
+            document.getElementById('loader').classList.remove('hidden');
+            const data = await fetchGames();
+            if (gen !== generation) return; // respuesta vieja: ignorar
+            if (data.success) {
+                renderGames(data.games);
+                hasMore = data.hasMore;
+                if (!hasMore) document.getElementById('end-msg').classList.remove('hidden');
+                currentPage++;
+            }
+            document.getElementById('loader').classList.add('hidden');
+            loading = false;
+        };
+
+        // Infinite scroll
+        window.addEventListener('scroll', () => {
+            const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+            if (scrollTop + clientHeight >= scrollHeight - 150) loadMore();
+        });
+
+        // Moneda: recargar la lista con los precios de esa tienda de Steam
+        initCurrencySelect(document.getElementById('currency-select'), resetAndLoad);
+
+        // Filtro change
+        document.getElementById('filter-select').addEventListener('change', (e) => {
+            currentFilter = e.target.value;
+            resetAndLoad();
+        });
+
+        // Búsqueda: la barra global del header filtra esta lista mientras se escribe
+        // (globalsearch.js lanza el evento) y también llega desde otras páginas con ?q=
+        currentQuery = (new URLSearchParams(location.search).get('q') || '').trim();
+        document.addEventListener('regaming:search', debounce((e) => {
+            const q = (e.detail && e.detail.q) || '';
+            if (q === currentQuery) return;
+            currentQuery = q;
+            history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
+            resetAndLoad();
+        }, 350));
+
+        // Initial load
+        loadMore();
+    </script>
+
+    <!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+    <footer class="mt-24 border-t border-white/10 bg-[#0a0a0a]">
+        <div class="max-w-7xl mx-auto px-6 py-16">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
+                <div class="flex flex-col gap-5">
+                    <div class="flex items-center gap-3">
+                        <img src="image re copia.png" alt="ReGaming Logo" class="w-9 h-9 object-contain rounded-lg">
+                        <span class="logo text-2xl" data-text="Re:gaming">Re:gaming</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed max-w-xs">Descubre, comparte y organiza tu experiencia gamer.</p>
+                    <div class="flex items-center gap-3 mt-1">
+                        <a href="#" aria-label="Twitter/X" class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#C8A2FF] hover:border-[#C8A2FF]/40 hover:bg-[#C8A2FF]/10 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+                        <a href="#" aria-label="Discord"   class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#C8A2FF] hover:border-[#C8A2FF]/40 hover:bg-[#C8A2FF]/10 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a>
+                        <a href="#" aria-label="Twitch"    class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#C8A2FF] hover:border-[#C8A2FF]/40 hover:bg-[#C8A2FF]/10 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg></a>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest">Explorar</h4>
+                    <ul class="flex flex-col gap-3">
+                        <li><a href="index.html"                   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Inicio</a></li>
+                        <li><a href="games.html"                   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Juegos</a></li>
+                        <li><a href="index.html#upcoming-releases" class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Próximos Lanzamientos</a></li>
+                        <li><a href="rankings.html"                class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Rankings</a></li>
+                    </ul>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest">Comunidad</h4>
+                    <ul class="flex flex-col gap-3">
+                        <li><a href="#"               class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Foro</a></li>
+                        <li><a href="clips.html"      class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Clips</a></li>
+                        <li><a href="personas.html"   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Buscar personas</a></li>
+                        <li><a href="mensajes.html"   class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Mensajes</a></li>
+                        <li><a href="profile.html"    class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Perfil</a></li>
+                    </ul>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest">Soporte</h4>
+                    <ul class="flex flex-col gap-3">
+                        <li><a href="configuracion.html" class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Configuración</a></li>
+                        <li><a href="#"                  class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Centro de ayuda</a></li>
+                        <li><a href="privacidad.html"    class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Política de privacidad</a></li>
+                        <li><a href="#"                  class="text-gray-400 text-sm hover:text-[#C8A2FF] transition-colors duration-200">Términos y condiciones</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="text-gray-500 text-xs">© 2026 ReGaming. Todos los derechos reservados.</p>
+                <p class="text-gray-600 text-xs font-mono">v1.0.0</p>
+            </div>
+        </div>
+    </footer>
+    <!-- ══════════════════════════════════════════════════════════════ -->
+
+</body>
+</html>

@@ -1,0 +1,2107 @@
+/* style.css */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@font-face {
+    font-family: 'Rozerofo';
+    src: local('Arial');
+}
+
+:root {
+    --primary: #C8A2FF;
+    --primary-dark: #A575EB;
+    --secondary: #111111;
+    /* Color de TEXTO lila: en modo claro se oscurece para que se lea sobre blanco */
+    --primary-ink: #C8A2FF;
+}
+body.light { --primary-ink: #7C3AED; }
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ===================== BASE = NEGRO ===================== */
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #000000;
+    color: #ffffff;
+    transition: background 0.4s, color 0.4s;
+    overflow-x: clip; /* evita scroll horizontal sin romper el nav sticky */
+}
+
+/* ===================== MODO CLARO (opt-in) ===================== */
+body.light {
+    background: #f5f5f5;
+    color: #111111;
+}
+
+/* ===================== LOGO ===================== */
+.logo {
+    font-family: 'Rozerofo', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--primary-ink);
+    position: relative;
+    display: inline-block;
+    text-decoration: none;
+}
+
+.logo::before,
+.logo::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    pointer-events: none;
+}
+
+.logo::before {
+    color: var(--primary-ink);
+    text-shadow: -2px 0 #ff0055;
+    animation: glitch-blocks-1 3s infinite linear;
+}
+
+.logo::after {
+    color: var(--primary-ink);
+    text-shadow: 2px 0 #00ffff;
+    animation: glitch-blocks-2 3s infinite linear;
+}
+
+@keyframes glitch-blocks-1 {
+    0%, 100% { clip-path: inset(100% 100% 100% 100%); transform: translate(0,0); opacity: 0; }
+    7%  { clip-path: inset(15% 75% 72% 12%); transform: translate(-3px,-2px); opacity: 0.9; }
+    9%  { clip-path: inset(45% 15% 48% 70%); transform: translate(2px,1px);  opacity: 0.95; }
+    11% { clip-path: inset(100% 100% 100% 100%); transform: translate(0,0); opacity: 0; }
+    38% { clip-path: inset(8% 50% 82% 35%);  transform: translate(-2px,2px); opacity: 0.85; }
+    40% { clip-path: inset(65% 25% 20% 55%); transform: translate(3px,-1px); opacity: 0.9; }
+    42% { clip-path: inset(100% 100% 100% 100%); transform: translate(0,0); opacity: 0; }
+    74% { clip-path: inset(28% 42% 58% 46%); transform: translate(-4px,-2px); opacity: 0.9; }
+    76% { clip-path: inset(78% 18% 7% 68%);  transform: translate(2px,2px);  opacity: 0.85; }
+    78% { clip-path: inset(100% 100% 100% 100%); transform: translate(0,0); opacity: 0; }
+}
+
+@keyframes glitch-blocks-2 {
+    0%, 100% { clip-path: inset(100% 100% 100% 100%); transform: translate(0,0); opacity: 0; }
+    12% { clip-path: inset(58% 62% 32% 18%); transform: translate(3px,2px);  opacity: 0.9; }
+    14% { clip-path: inset(12% 82% 78% 8%);  transform: translate(-2px,-1px); opacity: 0.95; }
+    16% { clip-path: inset(100% 100% 100% 100%); transform: translate(0,0); opacity: 0; }
+    46% { clip-path: inset(22% 18% 68% 72%); transform: translate(4px,-2px); opacity: 0.85; }
+    48% { clip-path: inset(82% 48% 8% 28%);  transform: translate(-3px,3px); opacity: 0.9; }
+    50% { clip-path: inset(100% 100% 100% 100%); transform: translate(0,0); opacity: 0; }
+    81% { clip-path: inset(48% 22% 42% 58%); transform: translate(-2px,-3px); opacity: 0.95; }
+    83% { clip-path: inset(18% 68% 72% 22%); transform: translate(3px,3px);  opacity: 0.85; }
+    85% { clip-path: inset(100% 100% 100% 100%); transform: translate(0,0); opacity: 0; }
+}
+
+/* ===================== NAVBAR ===================== */
+
+/* ── Glitch en línea (para textos que no usan la fuente Rozerofo) ── */
+.logo-glitch {
+    position: relative;
+    display: inline-block;
+}
+.logo-glitch::before,
+.logo-glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    pointer-events: none;
+    color: inherit;
+}
+.logo-glitch::before {
+    text-shadow: -2px 0 #ff0055;
+    animation: glitch-blocks-1 3s infinite linear;
+}
+.logo-glitch::after {
+    text-shadow: 2px 0 #00ffff;
+    animation: glitch-blocks-2 3s infinite linear;
+}
+nav {
+    background: transparent;
+    border-color: transparent;
+    transition: background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease;
+}
+
+nav.nav-scrolled {
+    background: rgba(0, 0, 0, 0.85);
+    border-color: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+body.light nav {
+    background: transparent;
+    border-color: transparent;
+}
+
+body.light nav.nav-scrolled {
+    background: rgba(245, 245, 245, 0.9);
+    border-color: rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+/* ===================== HERO ===================== */
+.hero-section {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Resplandor ambiental detrás del hero (morado sutil) */
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: -80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 600px;
+    background: radial-gradient(ellipse at 50% 30%,
+        rgba(168, 85, 247, 0.18) 0%,
+        rgba(200, 162, 255, 0.08) 40%,
+        transparent 70%
+    );
+    pointer-events: none;
+    z-index: 0;
+}
+
+body.light .hero-section::before {
+    background: radial-gradient(ellipse at 50% 30%,
+        rgba(168, 85, 247, 0.10) 0%,
+        rgba(200, 162, 255, 0.04) 40%,
+        transparent 70%
+    );
+}
+
+/* ===================== CARD GENERAL ===================== */
+.card {
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    transition: background 0.3s, border-color 0.3s;
+}
+
+body.light .card {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+/* ===================== AUTH PAGES ===================== */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    position: relative;
+}
+
+.auth-container {
+    max-width: 420px;
+    width: 100%;
+    z-index: 10;
+}
+
+.auth-card {
+    background: #111111;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    padding: 2.5rem 2rem;
+}
+
+body.light .auth-card {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+}
+
+/* ===================== INPUTS ===================== */
+.auth-input {
+    width: 100%;
+    padding: 16px 20px;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    background: transparent;
+    color: #ffffff;
+    font-size: 1.1rem;
+    transition: all 0.3s;
+}
+
+body.light .auth-input {
+    border-color: #e5e7eb;
+    color: #111111;
+}
+
+.auth-input::placeholder { color: rgba(255,255,255,0.35); }
+body.light .auth-input::placeholder { color: rgba(0,0,0,0.35); }
+
+.auth-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(200, 162, 255, 0.15);
+    outline: none;
+}
+
+/* ===================== BOTÓN PRIMARIO ===================== */
+.btn-primary {
+    background: var(--primary);
+    color: #000000;
+    border: none;
+    padding: 16px 0;
+    border-radius: 9999px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-primary:hover {
+    background: #ffffff;
+    color: #000000;
+    box-shadow: 0 15px 25px rgba(200, 162, 255, 0.4);
+}
+
+body.light .btn-primary:hover {
+    background: #111111;
+    color: var(--primary-ink);
+}
+
+/* ===================== MODAL SYSTEM ===================== */
+.custom-modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s;
+    backdrop-filter: blur(12px);
+}
+
+.custom-modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.custom-modal {
+    background: #111111;
+    color: #ffffff;
+    width: 90%;
+    max-width: 460px;
+    border-radius: 32px;
+    padding: 3rem;
+    box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8);
+    position: relative;
+    overflow: hidden;
+    transform: translateY(30px) scale(0.95);
+    opacity: 0;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+body.light .custom-modal {
+    background: #ffffff;
+    color: #111111;
+    border-color: rgba(0, 0, 0, 0.08);
+    box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.25);
+}
+
+.custom-modal-overlay.active .custom-modal {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}
+
+.custom-modal-bubbles {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0.2;
+    filter: url('#goo');
+}
+
+.custom-modal-bubble {
+    position: absolute;
+    background: var(--primary);
+    border-radius: 50%;
+    animation: float-up linear infinite;
+}
+
+.custom-modal-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+}
+
+.custom-modal-close {
+    position: absolute;
+    top: 24px; right: 24px;
+    background: rgba(255,255,255,0.06);
+    border: none;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #aaa;
+    transition: all 0.3s;
+    z-index: 2;
+}
+
+body.light .custom-modal-close {
+    background: rgba(0,0,0,0.04);
+    color: #555;
+}
+
+.custom-modal-close:hover {
+    background: #ef4444;
+    color: white;
+    transform: rotate(90deg);
+}
+
+.custom-modal-text {
+    font-size: 1.4rem;
+    margin-bottom: 2.5rem;
+    margin-top: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+}
+
+.custom-modal-input {
+    width: 100%;
+    padding: 16px 24px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    background: #1a1a1a;
+    color: #ffffff;
+    font-size: 1.1rem;
+    margin-bottom: 1.8rem;
+    outline: none;
+    transition: all 0.3s;
+}
+
+body.light .custom-modal-input {
+    border-color: #e5e7eb;
+    background: #f9f9f9;
+    color: #111111;
+}
+
+.custom-modal-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(200, 162, 255, 0.15);
+}
+
+body.light .custom-modal-input:focus {
+    background: #ffffff;
+}
+
+.custom-modal-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+}
+
+.custom-modal-btn {
+    padding: 14px 28px;
+    border: none;
+    border-radius: 20px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.3s;
+    flex: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.custom-modal-btn.confirm {
+    background: var(--primary);
+    color: #000;
+}
+
+.custom-modal-btn.confirm:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(200, 162, 255, 0.5);
+}
+
+.custom-modal-btn.cancel {
+    background: #1a1a1a;
+    color: #999;
+}
+
+body.light .custom-modal-btn.cancel {
+    background: #f0f0f0;
+    color: #555;
+}
+
+.custom-modal-btn.cancel:hover {
+    background: #252525;
+}
+
+body.light .custom-modal-btn.cancel:hover {
+    background: #e0e0e0;
+}
+
+/* ===================== CUSTOM SCROLLBAR ===================== */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); border-radius: 10px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(200,162,255,0.2); border-radius: 10px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+/* ===================== RANKING CARD ===================== */
+.ranking-card {
+    background-color: #0a0a0a !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 24px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    position: relative !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    outline: none !important;
+}
+
+body.light .ranking-card {
+    background-color: #ffffff !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+.ranking-card > div:first-child {
+    margin: 0 !important;
+    margin-bottom: -1.5px !important;
+    padding: 0 !important;
+    line-height: 0 !important;
+    font-size: 0 !important;
+    display: block !important;
+    border: none !important;
+    outline: none !important;
+    overflow: hidden !important;
+    z-index: 2 !important;
+}
+
+.ranking-card img {
+    display: block !important;
+    width: 100% !important;
+    height: 208px !important;
+    object-fit: cover !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    outline: none !important;
+}
+
+/* Personajes: mostrar la figura completa (sin recortar la cabeza) sobre el
+   fondo desenfocado, en vez del recorte "cover" que usan las portadas. */
+.ranking-card img.ranking-char {
+    object-fit: contain !important;
+}
+/* El fondo desenfocado del personaje sí debe cubrir todo el recuadro. */
+.ranking-card > div:first-child > div[aria-hidden="true"] {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 208px !important;
+}
+
+.ranking-card > div:last-child {
+    background-color: #0a0a0a !important;
+    padding: 24px !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex-grow: 1 !important;
+    border: none !important;
+    z-index: 1 !important;
+}
+
+body.light .ranking-card > div:last-child {
+    background-color: #ffffff !important;
+}
+
+/* ===================== SETTINGS CARD (configuracion.html) ===================== */
+.settings-card {
+    background: #111111;
+    border-radius: 24px;
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+    color: #ffffff;
+}
+
+body.light .settings-card {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    color: #111111;
+}
+
+.settings-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+body.light .settings-card:hover {
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+/* ===================== INPUT FIELD (configuracion.html) ===================== */
+.input-field {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    background: transparent;
+    color: #ffffff;
+    outline: none;
+    transition: all 0.3s;
+}
+
+body.light .input-field {
+    border-color: #e5e7eb;
+    color: #111111;
+}
+
+.input-field::placeholder { color: rgba(255,255,255,0.3); }
+body.light .input-field::placeholder { color: rgba(0,0,0,0.35); }
+
+.input-field:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(200, 162, 255, 0.1);
+}
+
+/* ===================== SWITCH TOGGLE ===================== */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #333;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+body.light .slider {
+    background-color: #ccc;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 26px; width: 26px;
+    left: 4px; bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider { background-color: var(--primary); }
+input:checked + .slider:before { transform: translateX(26px); }
+
+/* ===================== TAILWIND OVERRIDES MODO CLARO ===================== */
+/* Elementos que Tailwind pone oscuros con dark: deben funcionar en .light */
+body.light .bg-gray-50  { background-color: #f9fafb !important; }
+body.light .bg-gray-100 { background-color: #f3f4f6 !important; }
+body.light .text-gray-900 { color: #111827 !important; }
+body.light .text-gray-800 { color: #1f2937 !important; }
+body.light .text-gray-700 { color: #374151 !important; }
+body.light .text-gray-600 { color: #4b5563 !important; }
+body.light .text-gray-500 { color: #6b7280 !important; }
+body.light .text-gray-400 { color: #9ca3af !important; }
+body.light .border-gray-200 { border-color: #e5e7eb !important; }
+body.light .border-gray-300 { border-color: #d1d5db !important; }
+
+/* Nav texto en modo claro */
+body.light nav a { color: #111111; }
+body.light nav a:hover { color: var(--primary-ink); }
+
+/* ===================== DROPDOWN MENUS (tema oscuro base) ===================== */
+
+/* Fondo y borde del dropdown de usuario */
+#user-dropdown {
+    background: #111111 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Cabecera del dropdown (nombre de usuario) */
+#user-dropdown > div:first-child {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+#user-dropdown > div:first-child p {
+    color: #ffffff !important;
+}
+
+/* Links del dropdown */
+#user-dropdown a {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+#user-dropdown a:hover {
+    background: rgba(200, 162, 255, 0.1) !important;
+    color: var(--primary-ink) !important;
+}
+
+/* Separador */
+#user-dropdown .border-t {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Botón Cerrar Sesión */
+#user-dropdown button {
+    color: #f87171 !important;
+}
+
+#user-dropdown button:hover {
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: #ef4444 !important;
+}
+
+/* Fondo y borde del dropdown de notificaciones */
+#notification-dropdown {
+    background: #111111 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Cabecera de notificaciones */
+#notification-dropdown > div:first-child {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+#notification-dropdown .font-bold {
+    color: #ffffff !important;
+}
+
+/* Ítems de notificación */
+#notification-dropdown a {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+#notification-dropdown a:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Separadores internos de la lista */
+#notification-dropdown .divide-y > * {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Texto vacío / cargando */
+#notification-dropdown .text-gray-500,
+#notification-dropdown .text-gray-400 {
+    color: rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Texto de mensaje de notificación */
+#notification-dropdown p.text-sm {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* ---- Overrides para modo claro ---- */
+body.light #user-dropdown {
+    background: #ffffff !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1) !important;
+}
+
+body.light #user-dropdown > div:first-child {
+    border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+body.light #user-dropdown > div:first-child p {
+    color: #111111 !important;
+}
+
+body.light #user-dropdown a {
+    color: #374151 !important;
+}
+
+body.light #user-dropdown a:hover {
+    background: #f3f4f6 !important;
+    color: var(--primary-dark) !important;
+}
+
+body.light #user-dropdown .border-t {
+    border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+body.light #user-dropdown button {
+    color: #dc2626 !important;
+}
+
+body.light #user-dropdown button:hover {
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+}
+
+body.light #notification-dropdown {
+    background: #ffffff !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1) !important;
+}
+
+body.light #notification-dropdown > div:first-child {
+    border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+body.light #notification-dropdown .font-bold {
+    color: #111111 !important;
+}
+
+body.light #notification-dropdown a {
+    color: #374151 !important;
+}
+
+body.light #notification-dropdown a:hover {
+    background: #f3f4f6 !important;
+}
+
+body.light #notification-dropdown .divide-y > * {
+    border-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+body.light #notification-dropdown p.text-sm {
+    color: #374151 !important;
+}
+
+/* Select y inputs en modo claro */
+body.light select {
+    background-color: #f3f4f6 !important;
+    color: #111111 !important;
+    border-color: #d1d5db !important;
+}
+
+/* Rankings texto */
+body.light .ranking-card h3 { color: #111111 !important; }
+
+
+/* =====================================================================
+   CORRECCIONES DE CONTRASTE GLOBALES
+   El proyecto usa body.light para modo claro. Las clases dark: de
+   Tailwind nunca se activan porque requieren <html class="dark">.
+   Todos los overrides necesarios están aquí.
+   ===================================================================== */
+
+/* ------------------------------------------------------------------
+   1. NAVBAR (games.html tiene bg-white/90 hardcoded en el nav)
+   ------------------------------------------------------------------ */
+/* games.html: nav con bg-white/90 fijo → texto e inputs deben ser oscuros */
+body:not(.light) nav#main-nav.bg-white\/90 {
+    background: rgba(0, 0, 0, 0.9) !important;
+}
+
+/* Input de búsqueda en games.html: bg-gray-100 dark: inoperante */
+#navbar-search {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+#navbar-search::placeholder {
+    color: rgba(255, 255, 255, 0.4) !important;
+}
+body.light #navbar-search {
+    background-color: #f3f4f6 !important;
+    color: #111111 !important;
+    border-color: #d1d5db !important;
+}
+body.light #navbar-search::placeholder {
+    color: rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ------------------------------------------------------------------
+   2. SELECTS (bg-gray-100 dark: inoperante en modo oscuro base)
+   ------------------------------------------------------------------ */
+/* index.html, clips.html: select con bg-gray-100 dark:bg-slate-900 */
+#game-explorer-select,
+#game-filter {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+#game-explorer-select option,
+#game-filter option {
+    background-color: #1a1a1a;
+    color: #ffffff;
+}
+body.light #game-explorer-select,
+body.light #game-filter {
+    background-color: #f3f4f6 !important;
+    color: #111111 !important;
+    border-color: #d1d5db !important;
+}
+body.light #game-explorer-select option,
+body.light #game-filter option {
+    background-color: #ffffff;
+    color: #111111;
+}
+
+/* games.html: select de filtro con bg-gray-800 explícito → OK en oscuro,
+   pero debe adaptarse en modo claro */
+#filter-select {
+    background-color: #1f1f1f !important;
+    color: #e5e7eb !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+}
+body.light #filter-select {
+    background-color: #f3f4f6 !important;
+    color: #111111 !important;
+    border-color: #d1d5db !important;
+}
+
+/* ------------------------------------------------------------------
+   3. LOGIN / REGISTER — Labels y textos secundarios
+   ------------------------------------------------------------------ */
+/* Labels: text-gray-700 dark:text-gray-300 — dark: no funciona */
+.auth-card label,
+.auth-card .block {
+    color: rgba(255, 255, 255, 0.75) !important;
+}
+body.light .auth-card label,
+body.light .auth-card .block {
+    color: #374151 !important;
+}
+
+/* Subtítulo del logo ("Inicia sesión en tu comunidad") */
+.auth-container .text-gray-600 {
+    color: rgba(255, 255, 255, 0.55) !important;
+}
+body.light .auth-container .text-gray-600 {
+    color: #4b5563 !important;
+}
+
+/* Enlace "¿No tienes cuenta?" — text-amber-600 dark:text-amber-400 */
+.auth-card .text-amber-600 {
+    color: var(--primary-ink) !important;
+}
+body.light .auth-card .text-amber-600 {
+    color: #b45309 !important;
+}
+
+/* Enlace "Volver al inicio" */
+.auth-container .text-gray-500 {
+    color: rgba(255, 255, 255, 0.45) !important;
+}
+body.light .auth-container .text-gray-500 {
+    color: #6b7280 !important;
+}
+
+/* register.html: inputs con border-gray-300 dark: inoperante */
+#reg-username,
+#reg-email,
+#reg-password {
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+}
+#reg-username::placeholder,
+#reg-email::placeholder,
+#reg-password::placeholder {
+    color: rgba(255, 255, 255, 0.35) !important;
+}
+body.light #reg-username,
+body.light #reg-email,
+body.light #reg-password {
+    color: #111111 !important;
+    border-color: #d1d5db !important;
+}
+body.light #reg-username::placeholder,
+body.light #reg-email::placeholder,
+body.light #reg-password::placeholder {
+    color: rgba(0, 0, 0, 0.35) !important;
+}
+
+/* register.html: label sin clases de color (hereda body) → OK en oscuro,
+   pero en modo claro body.light ya pone color: #111111 */
+
+/* register.html: enlace "¿Ya tienes cuenta?" */
+#registerForm ~ div .text-amber-600 {
+    color: var(--primary-ink) !important;
+}
+body.light #registerForm ~ div .text-amber-600 {
+    color: #b45309 !important;
+}
+
+/* ------------------------------------------------------------------
+   4. RANKINGS — Textos en cards oscuras y botones
+   ------------------------------------------------------------------ */
+/* h3 con text-gray-900 dark:text-white dentro de .ranking-card oscura */
+.ranking-card h3.text-gray-900 {
+    color: #ffffff !important;
+}
+body.light .ranking-card h3.text-gray-900 {
+    color: #111827 !important;
+}
+
+/* Badge "X votos": bg-gray-100 dark:bg-white/5 con text-gray-500 dark:text-gray-500
+   En oscuro: bg-gray-100 es claro → invisible text-gray-500 sobre #111 de la card */
+.ranking-card .bg-gray-100 {
+    background-color: rgba(255, 255, 255, 0.07) !important;
+    color: rgba(255, 255, 255, 0.6) !important;
+    border-color: rgba(255, 255, 255, 0.06) !important;
+}
+body.light .ranking-card .bg-gray-100 {
+    background-color: #f3f4f6 !important;
+    color: #6b7280 !important;
+    border-color: #e5e7eb !important;
+}
+
+/* Botón "Ya votaste en este ciclo": bg-gray-100 dark: inoperante
+   text-gray-400 sobre bg-gray-100 en card oscura → ratio crítico */
+.ranking-card button:disabled.bg-gray-100 {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: rgba(255, 255, 255, 0.35) !important;
+}
+body.light .ranking-card button:disabled.bg-gray-100 {
+    background-color: #f3f4f6 !important;
+    color: #9ca3af !important;
+}
+
+/* Subtítulo de la página rankings: text-gray-600 dark: inoperante */
+main > div > p.text-gray-600 {
+    color: rgba(255, 255, 255, 0.55) !important;
+}
+body.light main > div > p.text-gray-600 {
+    color: #4b5563 !important;
+}
+
+/* Botones de categoría (category-btn) — necesitan color base */
+.category-btn {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: all 0.2s;
+}
+.category-btn:hover {
+    background-color: rgba(200, 162, 255, 0.15);
+    color: var(--primary-ink);
+    border-color: rgba(200, 162, 255, 0.3);
+}
+.category-btn.active {
+    background-color: var(--primary) !important;
+    color: #000000 !important;
+    border-color: var(--primary) !important;
+}
+body.light .category-btn {
+    background-color: #f3f4f6;
+    color: #374151;
+    border-color: #e5e7eb;
+}
+body.light .category-btn:hover {
+    background-color: rgba(200, 162, 255, 0.15);
+    color: var(--primary-dark);
+}
+body.light .category-btn.active {
+    background-color: var(--primary) !important;
+    color: #000000 !important;
+}
+
+/* ------------------------------------------------------------------
+   5. CLIPS — Header de card con bg-gray-50 (isla clara en modo oscuro)
+   ------------------------------------------------------------------ */
+/* Card header: bg-gray-50 dark:bg-slate-800/50 — dark: inoperante */
+.clip-card .bg-gray-50 {
+    background-color: rgba(255, 255, 255, 0.04) !important;
+}
+body.light .clip-card .bg-gray-50 {
+    background-color: #f9fafb !important;
+}
+
+/* Username en card header: text-gray-900 dark:text-white */
+.clip-card p.text-gray-900 {
+    color: #ffffff !important;
+}
+body.light .clip-card p.text-gray-900 {
+    color: #111827 !important;
+}
+
+/* Subtítulo de la página clips: text-gray-600 dark: inoperante */
+.clip-card ~ * .text-gray-600,
+h1 + p.text-gray-600 {
+    color: rgba(255, 255, 255, 0.55) !important;
+}
+body.light h1 + p.text-gray-600 {
+    color: #4b5563 !important;
+}
+
+/* Borde separador de acciones: border-gray-100 dark: inoperante */
+.clip-card .border-gray-100 {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+}
+body.light .clip-card .border-gray-100 {
+    border-color: #f3f4f6 !important;
+}
+
+/* Modal de clips: bg-white dark:bg-slate-900 — dark: inoperante */
+/* El fondo del modal lateral derecho */
+.fixed .bg-white:not(.custom-modal) {
+    background-color: #0f0f0f !important;
+    color: #ffffff !important;
+}
+body.light .fixed .bg-white:not(.custom-modal) {
+    background-color: #ffffff !important;
+    color: #111111 !important;
+}
+
+/* Modal upload: bg-white dark:bg-slate-900 */
+.fixed > div.bg-white {
+    background-color: #111111 !important;
+    color: #ffffff !important;
+}
+body.light .fixed > div.bg-white {
+    background-color: #ffffff !important;
+    color: #111111 !important;
+}
+
+/* Labels en modal upload: text-gray-700 dark: inoperante */
+.fixed label.text-gray-700 {
+    color: rgba(255, 255, 255, 0.75) !important;
+}
+body.light .fixed label.text-gray-700 {
+    color: #374151 !important;
+}
+
+/* Inputs en modal upload: bg-gray-50 dark:bg-slate-800 */
+.fixed input.bg-gray-50,
+.fixed input[class*="bg-gray-50"] {
+    background-color: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.fixed input.bg-gray-50::placeholder {
+    color: rgba(255, 255, 255, 0.35) !important;
+}
+body.light .fixed input.bg-gray-50 {
+    background-color: #f9fafb !important;
+    color: #111111 !important;
+    border-color: #e5e7eb !important;
+}
+body.light .fixed input.bg-gray-50::placeholder {
+    color: rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Texto secundario del modal upload */
+.fixed p.text-gray-500 {
+    color: rgba(255, 255, 255, 0.45) !important;
+}
+body.light .fixed p.text-gray-500 {
+    color: #6b7280 !important;
+}
+
+/* Título del modal upload: text-gray-900 dark: inoperante */
+.fixed h2.text-gray-900 {
+    color: #ffffff !important;
+}
+body.light .fixed h2.text-gray-900 {
+    color: #111111 !important;
+}
+
+/* Comentarios en modal clip: text-gray-800 dark: inoperante */
+.fixed p.text-gray-800 {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+body.light .fixed p.text-gray-800 {
+    color: #1f2937 !important;
+}
+
+/* Comentarios - nombre de usuario: text-gray-900 dark: inoperante */
+.fixed span.text-gray-900 {
+    color: #ffffff !important;
+}
+body.light .fixed span.text-gray-900 {
+    color: #111111 !important;
+}
+
+/* Input comentario modal clip: bg-gray-100 dark: inoperante */
+input#comment-input-\[id\],
+.fixed input.bg-gray-100 {
+    background-color: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+body.light .fixed input.bg-gray-100 {
+    background-color: #f3f4f6 !important;
+    color: #111111 !important;
+}
+
+/* Área de comentarios (fondo): bg-gray-50 dark: inoperante */
+.fixed .bg-gray-50 {
+    background-color: rgba(255, 255, 255, 0.02) !important;
+}
+body.light .fixed .bg-gray-50 {
+    background-color: #f9fafb !important;
+}
+
+/* Bordes del modal clip: border-gray-200 dark: inoperante */
+.fixed .border-gray-200 {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+}
+body.light .fixed .border-gray-200 {
+    border-color: #e5e7eb !important;
+}
+
+/* Header autor en modal clip: texto h3 */
+.fixed h3.font-bold {
+    color: #ffffff !important;
+}
+body.light .fixed h3.font-bold {
+    color: #111111 !important;
+}
+
+/* ------------------------------------------------------------------
+   6. CONFIGURACIÓN — Settings cards (modo oscuro base)
+   ------------------------------------------------------------------ */
+/* El archivo tiene un <style> local que define settings-card con
+   background: white, así que necesitamos sobreescribir aquí */
+.settings-card {
+    background: #111111 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+}
+body.light .settings-card {
+    background: #ffffff !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+    color: #111111 !important;
+}
+
+/* Subtítulos dentro de settings-card: text-gray-500 */
+.settings-card p.text-gray-500,
+.settings-card .text-gray-500 {
+    color: rgba(255, 255, 255, 0.5) !important;
+}
+body.light .settings-card p.text-gray-500,
+body.light .settings-card .text-gray-500 {
+    color: #6b7280 !important;
+}
+
+/* Input-field en modo oscuro (el <style> local tiene border-color: #e5e7eb para todos) */
+.input-field {
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+.input-field::placeholder {
+    color: rgba(255, 255, 255, 0.3) !important;
+}
+body.light .input-field {
+    color: #111111 !important;
+    border-color: #e5e7eb !important;
+}
+body.light .input-field::placeholder {
+    color: rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Filas de plataformas (conexiones gaming): bg-gray-50 dark: inoperante */
+.settings-card .bg-gray-50 {
+    background-color: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 255, 255, 0.06) !important;
+}
+body.light .settings-card .bg-gray-50 {
+    background-color: #f9fafb !important;
+    border-color: #f3f4f6 !important;
+}
+
+/* Iconos SVG de plataformas: text-gray-800 dark: inoperante */
+.settings-card svg.text-gray-800 {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+body.light .settings-card svg.text-gray-800 {
+    color: #1f2937 !important;
+}
+
+/* Nombre de plataforma: text-gray-900 dark: inoperante */
+.settings-card span.text-gray-900 {
+    color: #ffffff !important;
+}
+body.light .settings-card span.text-gray-900 {
+    color: #111111 !important;
+}
+
+/* Botón "Conectar" en conexiones: text-gray-800 dark:text-gray-200 */
+.settings-card button.text-gray-800 {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+body.light .settings-card button.text-gray-800 {
+    color: #1f2937 !important;
+}
+
+/* Status dots: bg-gray-400 dark:bg-gray-600 — en oscuro debe ser visible */
+.settings-card .bg-gray-400 {
+    background-color: rgba(255, 255, 255, 0.3) !important;
+}
+body.light .settings-card .bg-gray-400 {
+    background-color: #9ca3af !important;
+}
+
+/* Status text: text-gray-500 dark:text-gray-400 — en oscuro */
+.settings-card .status-text.text-gray-500 {
+    color: rgba(255, 255, 255, 0.45) !important;
+}
+body.light .settings-card .status-text.text-gray-500 {
+    color: #6b7280 !important;
+}
+
+/* Icon wrapper: bg-black/5 dark:bg-white/5 — en oscuro bg-black/5 es casi negro sobre negro */
+.settings-card .bg-black\/5 {
+    background-color: rgba(255, 255, 255, 0.07) !important;
+}
+body.light .settings-card .bg-black\/5 {
+    background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+/* ------------------------------------------------------------------
+   7. PERFIL — Elementos con contraste insuficiente
+   ------------------------------------------------------------------ */
+/* auth-input con bg-gray-100 dark:bg-slate-800 (readonly) — dark: inoperante */
+.auth-input.bg-gray-100 {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: rgba(255, 255, 255, 0.6) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+body.light .auth-input.bg-gray-100 {
+    background-color: #f3f4f6 !important;
+    color: #6b7280 !important;
+    border-color: #e5e7eb !important;
+}
+
+/* Botón "Guardar Fondo" deshabilitado: text-gray-400 dark:text-gray-600 sobre bg-gray-200 dark:bg-slate-800 */
+#save-background-btn:disabled {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    color: rgba(255, 255, 255, 0.3) !important;
+    border-color: rgba(255, 255, 255, 0.05) !important;
+}
+body.light #save-background-btn:disabled {
+    background-color: #e5e7eb !important;
+    color: #9ca3af !important;
+}
+
+/* Placeholder del banner preview: text-gray-400 dark:text-gray-500 sobre bg-gray-100 dark:bg-slate-900 */
+#banner-preview-placeholder {
+    color: rgba(255, 255, 255, 0.45) !important;
+}
+body.light #banner-preview-placeholder {
+    color: #9ca3af !important;
+}
+
+/* Fondo del banner preview: bg-gray-100 dark:bg-slate-900 — dark: inoperante */
+#banner-preview-img + span,
+.relative.w-full.h-44.rounded-2xl {
+    background-color: #0a0a0a !important;
+}
+body.light .relative.w-full.h-44.rounded-2xl {
+    background-color: #f3f4f6 !important;
+}
+
+/* Texto secundario descripción banner: text-gray-500 dark:text-gray-400 */
+.auth-card p.text-gray-500,
+.auth-card .text-gray-500 {
+    color: rgba(255, 255, 255, 0.5) !important;
+}
+body.light .auth-card p.text-gray-500,
+body.light .auth-card .text-gray-500 {
+    color: #6b7280 !important;
+}
+
+/* ------------------------------------------------------------------
+   8. INDEX — Tarjetas de Próximos Lanzamientos
+   ------------------------------------------------------------------ */
+/* card con border-gray-100 dark: inoperante → borde visible en oscuro */
+.card.border-gray-100 {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+}
+body.light .card.border-gray-100 {
+    border-color: #f3f4f6 !important;
+}
+
+/* bg-gray-50 dark:bg-slate-800 dentro de card (días restantes) — dark: inoperante */
+.card .bg-gray-50 {
+    background-color: rgba(255, 255, 255, 0.04) !important;
+}
+body.light .card .bg-gray-50 {
+    background-color: #f9fafb !important;
+}
+
+/* ------------------------------------------------------------------
+   9. GAME DETAILS — Modo claro: texto blanco sobre fondo blanco
+   ------------------------------------------------------------------ */
+body.light #game-developers,
+body.light #game-publishers {
+    color: #111111 !important;
+}
+
+/* Plataformas: bg-white/10 text-gray-300 → en modo claro texto oscuro */
+body.light #game-platforms span {
+    background-color: rgba(0, 0, 0, 0.06) !important;
+    color: #374151 !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Labels de metadata (Plataformas, Desarrollador): text-gray-400 */
+body.light .card h3.text-gray-400 {
+    color: #6b7280 !important;
+}
+
+/* Descripción del juego: text-gray-300 en modo claro */
+body.light #game-description,
+body.light #game-description * {
+    color: #374151 !important;
+}
+
+/* ------------------------------------------------------------------
+   10. GLOBAL — text-gray-400 como texto de contenido
+        En modo oscuro es legible. En modo claro sobre #ffffff puede
+        quedar con ratio bajo si el fondo es muy claro.
+   ------------------------------------------------------------------ */
+body.light .text-gray-400 {
+    color: #6b7280 !important;
+}
+
+/* ------------------------------------------------------------------
+   11. MODO CLARO — Ajustes generales faltantes
+   ------------------------------------------------------------------ */
+/* .card en modo claro: el texto heredado puede seguir siendo #ffffff */
+body.light .card {
+    color: #111111 !important;
+}
+
+/* Textos de card de próximos lanzamientos en modo claro */
+body.light .card h3 {
+    color: #111111 !important;
+}
+body.light .card p.text-gray-500 {
+    color: #6b7280 !important;
+}
+body.light .card .text-gray-500 {
+    color: #6b7280 !important;
+}
+
+/* Subtítulos de páginas (text-gray-600) en modo claro */
+body.light .text-gray-600 {
+    color: #4b5563 !important;
+}
+
+/* ------------------------------------------------------------------
+   12. VERSIÓN CELULAR (pantallas de menos de 768 px)
+   ------------------------------------------------------------------ */
+@media (max-width: 767px) {
+    /* Nunca permitir scroll horizontal por elementos que se salgan */
+    html, body {
+        overflow-x: hidden;
+    }
+
+    /* Barra de navegación más compacta */
+    #main-nav > div:first-child {
+        padding: 10px 16px;
+        gap: 8px;
+    }
+    #main-nav .logo {
+        font-size: 1.7rem;
+        line-height: 1;
+    }
+    #main-nav img:not(#nav-menu img) {
+        width: 32px;
+        height: 32px;
+    }
+    #nav-menu {
+        gap: 12px;
+    }
+    #nav-menu img {
+        width: 36px;
+        height: 36px;
+    }
+
+    /* Explorar: el buscador baja a su propia fila, a todo el ancho */
+    #main-nav > div:first-child { flex-wrap: wrap; }
+    #nav-right { display: contents; }
+    #navbar-search {
+        order: 3;
+        width: 100%;
+        margin-top: 4px;
+    }
+
+    /* Menús desplegables a todo el ancho de la pantalla */
+    #notification-dropdown,
+    #user-dropdown {
+        position: fixed;
+        top: 64px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        margin-top: 0;
+        max-height: calc(100vh - 80px);
+        overflow-y: auto;
+    }
+
+    /* Contenedores principales con márgenes laterales de 16 px */
+    main.max-w-7xl,
+    main > .max-w-7xl,
+    .max-w-7xl.mx-auto.px-6 {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    /* Menos aire vertical en las secciones */
+    .hero-section {
+        padding-top: 48px;
+        padding-bottom: 56px;
+        /* Dejar que el brillo de fondo llegue a los bordes de la pantalla
+           (antes se recortaba y se veían líneas rectas a los lados y abajo) */
+        overflow: visible;
+    }
+
+    /* Brillo morado del hero: a todo el ancho de la pantalla y al alto de la
+       sección, desvaneciéndose suave antes de llegar a los bordes */
+    .hero-section::before {
+        width: 100vw;
+        height: calc(100% + 80px);
+        top: -60px;
+        background: radial-gradient(ellipse at 50% 40%,
+            rgba(168, 85, 247, 0.20) 0%,
+            rgba(200, 162, 255, 0.08) 40%,
+            transparent 70%
+        );
+    }
+    body.light .hero-section::before {
+        background: radial-gradient(ellipse at 50% 40%,
+            rgba(168, 85, 247, 0.10) 0%,
+            rgba(200, 162, 255, 0.04) 40%,
+            transparent 70%
+        );
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Insignia de Streamer: 𝒱 amarilla con efecto baboso
+   El SVG lo genera window.streamerBadge (main.js), que también inyecta el
+   filtro #sv-slime que funde la letra con las gotas.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.sv-slot:empty { display: none; }
+
+.sv-badge {
+    display: inline-block;
+    width: .9em;
+    height: 1.15em;
+    margin-left: .3em;
+    vertical-align: -0.22em;
+    overflow: visible;
+    cursor: help;
+    filter: drop-shadow(0 0 .14em rgba(255, 214, 10, .5));
+}
+
+.sv-slime-body { fill: #FFD60A; stroke: #FFD60A; }
+
+/* Hilos que se estiran hacia abajo (crecen desde su borde superior) */
+.sv-drip {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: sv-stretch 2.8s cubic-bezier(.55, 0, .75, .4) infinite;
+}
+.sv-drip.d2 { animation-duration: 3.4s; animation-delay: 1.1s; }
+.sv-drip.d3 { animation-duration: 2.4s; animation-delay: 2s; }
+
+/* Gotas que se desprenden y caen */
+.sv-drop {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    opacity: 0;
+    animation: sv-fall 2.8s cubic-bezier(.55, 0, .75, .4) infinite;
+}
+.sv-drop.d2 { animation-duration: 3.4s; animation-delay: 1.1s; }
+.sv-drop.d3 { animation-duration: 2.4s; animation-delay: 2s; }
+
+/* Reflejo húmedo */
+.sv-gloss { fill: none; stroke: #FFF7C2; stroke-linecap: round; opacity: .75; animation: sv-gloss 3.5s ease-in-out infinite; }
+
+@keyframes sv-stretch {
+    0%   { transform: scaleY(1); }
+    55%  { transform: scaleY(3.2); }
+    62%  { transform: scaleY(1.4); }
+    100% { transform: scaleY(1); }
+}
+@keyframes sv-fall {
+    0%, 52% { opacity: 0; transform: translateY(0) scale(.5); }
+    58%     { opacity: 1; transform: translateY(5px) scale(1, 1.15); }
+    88%     { opacity: 1; transform: translateY(17px) scale(.9, 1.1); }
+    100%    { opacity: 0; transform: translateY(22px) scale(.6); }
+}
+@keyframes sv-gloss {
+    0%, 100% { opacity: .35; }
+    50%      { opacity: .85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sv-drip, .sv-drop, .sv-gloss { animation: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Header: iconos de navegación + buscador global con acordeón
+   (el HTML lo generan main.js → updateNavigation y globalsearch.js)
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 768px) {
+    #nav-menu { gap: .4rem !important; }
+    #nav-menu > .relative.group { margin-left: .5rem; }
+}
+
+.nav-icon {
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: .9rem;
+    color: #d1d5db;
+    transition: color .2s, background .2s, transform .2s;
+}
+.nav-icon:hover { color: var(--primary-ink); background: rgba(200, 162, 255, .08); transform: translateY(-1px); }
+.nav-icon.is-current { color: var(--primary-ink); background: rgba(200, 162, 255, .12); }
+.nav-icon.is-current::before {
+    content: "";
+    position: absolute;
+    bottom: .2rem;
+    left: 50%;
+    width: .3rem;
+    height: .3rem;
+    margin-left: -.15rem;
+    border-radius: 50%;
+    background: var(--primary);
+}
+/* Nombre del icono al pasar el mouse o con el teclado */
+.nav-icon[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translate(-50%, -4px);
+    padding: .3rem .6rem;
+    border-radius: .5rem;
+    background: #1a1a1a;
+    border: 1px solid rgba(255, 255, 255, .1);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .15s, transform .15s;
+    z-index: 60;
+}
+.nav-icon[data-tip]:hover::after,
+.nav-icon[data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+body.light .nav-icon { color: #374151; }
+body.light .nav-icon[data-tip]::after { background: #fff; color: #111; border-color: rgba(0, 0, 0, .1); }
+
+/* ── Buscador ─────────────────────────────────────────────────────────────── */
+.gs-root {
+    position: relative;
+    flex: 1 1 auto;
+    max-width: 34rem;
+    margin: 0 1.5rem;
+}
+.gs-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .1);
+    transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.gs-root.is-open .gs-field,
+.gs-field:focus-within {
+    background: rgba(10, 10, 10, .95);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(200, 162, 255, .15);
+}
+.gs-field-icon { position: absolute; left: 1rem; color: #9ca3af; pointer-events: none; }
+#gs-input {
+    width: 100%;
+    height: 100%;
+    padding: 0 6.2rem 0 2.9rem;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: #fff;
+    font-size: .95rem;
+}
+#gs-input::placeholder { color: #6b7280; }
+#gs-input::-webkit-search-cancel-button { display: none; }
+.gs-kbd {
+    position: absolute;
+    right: .9rem;
+    padding: .1rem .45rem;
+    border-radius: .4rem;
+    border: 1px solid rgba(255, 255, 255, .15);
+    color: #9ca3af;
+    font-size: .7rem;
+    font-family: inherit;
+}
+.gs-clear {
+    position: absolute;
+    right: .55rem;
+    display: none;
+    padding: .35rem;
+    border-radius: 9999px;
+    color: #9ca3af;
+}
+.gs-clear:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.gs-root.has-value .gs-clear { display: inline-flex; }
+.gs-root.has-value .gs-kbd { display: none; }
+
+/* ── Panel desplegable ────────────────────────────────────────────────────── */
+.gs-panel {
+    position: absolute;
+    top: calc(100% + .6rem);
+    left: 50%;
+    width: max(100%, 34rem);
+    max-width: calc(100vw - 2rem);
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    max-height: min(72vh, 40rem);
+    border-radius: 1.25rem;
+    background: rgba(14, 14, 16, .98);
+    border: 1px solid rgba(255, 255, 255, .1);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .6), 0 0 0 1px rgba(200, 162, 255, .06);
+    backdrop-filter: blur(14px);
+    overflow: hidden;
+    z-index: 70;
+    animation: gs-pop .16s ease-out;
+}
+.gs-panel[hidden] { display: none; }
+@keyframes gs-pop { from { opacity: 0; transform: translate(-50%, -6px); } }
+
+/* Chips de filtro (con contador que se va reduciendo) */
+.gs-chips {
+    display: flex;
+    gap: .35rem;
+    padding: .75rem .7rem .65rem;
+    overflow-x: auto;
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+    scrollbar-width: none;
+}
+.gs-chips::-webkit-scrollbar { display: none; }
+.gs-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .34rem .6rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid transparent;
+    color: #d1d5db;
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all .2s;
+}
+.gs-chip:hover { background: rgba(255, 255, 255, .09); color: #fff; }
+.gs-chip.is-active { background: var(--primary); color: #000; }
+.gs-chip.is-zero:not(.is-active) { opacity: .4; }
+.gs-chip-count {
+    min-width: 1.3rem;
+    padding: 0 .35rem;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, .35);
+    font-size: .7rem;
+    text-align: center;
+}
+.gs-chip.is-active .gs-chip-count { background: rgba(0, 0, 0, .18); }
+
+.gs-body { overflow-y: auto; padding: .4rem; overscroll-behavior: contain; }
+
+/* Acordeón */
+.gs-acc { border-radius: .9rem; animation: gs-in .2s ease-out; }
+.gs-acc + .gs-acc { margin-top: .15rem; }
+@keyframes gs-in { from { opacity: 0; transform: translateY(-4px); } }
+.gs-acc-head {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    width: 100%;
+    padding: .55rem .65rem;
+    border-radius: .75rem;
+    color: #9ca3af;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-align: left;
+}
+.gs-acc-head:hover { background: rgba(255, 255, 255, .04); color: #fff; }
+.gs-acc-icon { color: var(--primary-ink); display: inline-flex; }
+.gs-acc-title { flex: 1; }
+.gs-acc-count {
+    padding: .05rem .45rem;
+    border-radius: 9999px;
+    background: rgba(200, 162, 255, .14);
+    color: var(--primary-ink);
+    font-size: .7rem;
+    letter-spacing: 0;
+}
+.gs-chevron { transition: transform .25s; }
+.gs-acc.is-open .gs-chevron { transform: rotate(180deg); }
+.gs-acc-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .28s ease;
+}
+.gs-acc.is-open .gs-acc-body { grid-template-rows: 1fr; }
+.gs-acc-inner { overflow: hidden; }
+.gs-acc.is-open .gs-acc-inner { padding-bottom: .35rem; }
+
+/* Resultados */
+.gs-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .5rem .65rem;
+    border-radius: .8rem;
+    color: #e5e7eb;
+    transition: background .15s;
+}
+.gs-item:hover,
+.gs-item.is-active { background: rgba(200, 162, 255, .1); }
+.gs-item.is-active { box-shadow: inset 2px 0 0 var(--primary); }
+.gs-thumb {
+    flex-shrink: 0;
+    width: 3.4rem;
+    height: 2.1rem;
+    border-radius: .5rem;
+    object-fit: cover;
+    background: rgba(255, 255, 255, .05);
+}
+.gs-thumb.is-round { width: 2.3rem; height: 2.3rem; border-radius: 9999px; }
+.gs-thumb-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.3rem; height: 2.3rem; border-radius: .7rem; color: var(--primary-ink); }
+.gs-item-text { display: flex; flex-direction: column; min-width: 0; }
+.gs-item-title { font-size: .92rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-item-sub { font-size: .75rem; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-mark { background: transparent; color: var(--primary-ink); text-decoration: underline; text-decoration-color: rgba(200, 162, 255, .5); text-underline-offset: 2px; }
+.gs-more { display: block; margin: .15rem .65rem .2rem; padding: .35rem 0; font-size: .8rem; font-weight: 600; color: var(--primary-ink); }
+.gs-more:hover { text-decoration: underline; }
+.gs-msg { display: flex; align-items: center; gap: .55rem; padding: .55rem .75rem .7rem; color: #9ca3af; font-size: .85rem; }
+.gs-link { color: var(--primary-ink); font-weight: 600; }
+.gs-link:hover { text-decoration: underline; }
+.gs-spinner {
+    width: .9rem;
+    height: .9rem;
+    border-radius: 50%;
+    border: 2px solid rgba(200, 162, 255, .25);
+    border-top-color: var(--primary);
+    animation: gs-spin .7s linear infinite;
+}
+@keyframes gs-spin { to { transform: rotate(360deg); } }
+.gs-empty { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 1.8rem 1rem; color: #9ca3af; text-align: center; font-size: .9rem; }
+.gs-foot {
+    display: flex;
+    gap: 1rem;
+    padding: .55rem .9rem;
+    border-top: 1px solid rgba(255, 255, 255, .07);
+    color: #6b7280;
+    font-size: .72rem;
+}
+.gs-foot kbd {
+    margin-right: .2rem;
+    padding: 0 .3rem;
+    border-radius: .3rem;
+    border: 1px solid rgba(255, 255, 255, .15);
+    font-family: inherit;
+}
+
+/* Tema claro */
+body.light .gs-field { background: rgba(0, 0, 0, .04); border-color: rgba(0, 0, 0, .12); }
+body.light .gs-root.is-open .gs-field, body.light .gs-field:focus-within { background: #fff; }
+body.light #gs-input { color: #111; }
+body.light .gs-panel { background: rgba(255, 255, 255, .98); border-color: rgba(0, 0, 0, .1); box-shadow: 0 24px 60px rgba(0, 0, 0, .18); }
+body.light .gs-item, body.light .gs-chip { color: #1f2937; }
+body.light .gs-chip { background: rgba(0, 0, 0, .05); }
+body.light .gs-chip.is-active { color: #000; }
+
+/* Celular: la barra se esconde y aparece al tocar la lupa, en su propia fila */
+@media (max-width: 767px) {
+    .gs-root { display: none; }
+    #main-nav > div:first-child { flex-wrap: wrap; }
+    #main-nav.gs-mobile-open .gs-root {
+        display: block;
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+        margin: .4rem 0 0;
+    }
+    .gs-kbd, .gs-foot { display: none; }
+    .gs-panel { left: 0; width: 100%; max-width: none; transform: none; max-height: 70vh; animation: none; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+    .gs-root { margin: 0 .75rem; }
+    .gs-kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gs-acc-body, .gs-chevron, .gs-panel, .gs-acc { transition: none; animation: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MODO CLARO — CAPA GENERAL DE CONTRASTE
+   Las páginas están escritas para fondo oscuro (text-white, text-gray-300,
+   lila #C8A2FF…). Aquí se traducen esas clases a colores legibles sobre fondo
+   claro, en vez de parchear elemento por elemento. Excepción: lo que va sobre
+   fondos que siguen oscuros o de color (insignias sobre imágenes, botones de
+   color, degradados negros).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Lila de texto → violeta oscuro */
+body.light .text-primary,
+body.light .text-\[\#C8A2FF\],
+body.light .hover\:text-primary:hover,
+body.light .hover\:text-\[\#C8A2FF\]:hover,
+body.light .group:hover .group-hover\:text-primary {
+    color: var(--primary-ink) !important;
+}
+body.light .logo { color: #8B5CF6; }
+
+/* Blanco → casi negro (salvo sobre fondos oscuros o de color).
+   :where() hace que las exclusiones no sumen especificidad, para que las
+   reglas de "islas oscuras" de más abajo puedan ganarle. */
+body.light .text-white:where(:not([class*="bg-black"]):not([class*="bg-red-"]):not([class*="bg-green-"]):not([class*="bg-blue-"]):not([class*="bg-rose-"]):not([class*="bg-emerald-"]):not([class*="bg-indigo-"]):not([class*="bg-sky-"]):not([class*="bg-gradient"]):not([class*="bg-[#1b2838]"]):not([class*="bg-black"]:not(body) *):not([class*="from-black"] *):not([class*="bg-gradient-to"] *):not(.gs-chip.is-active)),
+body.light .hover\:text-white:hover:where(:not([class*="bg-red-"]):not([class*="bg-black"]:not(body) *)) {
+    color: #111111 !important;
+}
+body.light [class*="text-white/"]:where(:not([class*="bg-black"]:not(body) *):not([class*="from-black"] *)) { color: rgba(17, 17, 17, .55) !important; }
+
+/* Grises claros → grises oscuros */
+body.light .text-gray-100 { color: #1f2937 !important; }
+body.light .text-gray-200 { color: #374151 !important; }
+body.light .text-gray-300 { color: #4b5563 !important; }
+body.light .text-gray-400 { color: #6b7280 !important; }
+body.light .text-gray-500 { color: #4b5563 !important; }
+body.light .text-slate-300, body.light .text-slate-400 { color: #475569 !important; }
+
+/* Colores pastel (300/400) → tonos oscuros del mismo color */
+body.light .text-red-300, body.light .text-red-400 { color: #dc2626 !important; }
+body.light .text-rose-300, body.light .text-rose-400 { color: #e11d48 !important; }
+body.light .text-green-300, body.light .text-green-400 { color: #16a34a !important; }
+body.light .text-emerald-300, body.light .text-emerald-400 { color: #059669 !important; }
+body.light .text-yellow-300, body.light .text-yellow-400,
+body.light .text-amber-300, body.light .text-amber-400 { color: #b45309 !important; }
+body.light .text-amber-500, body.light .text-amber-600, body.light .text-yellow-500 { color: #b45309 !important; }
+body.light .text-blue-300, body.light .text-blue-400 { color: #2563eb !important; }
+body.light .text-sky-300, body.light .text-sky-400 { color: #0284c7 !important; }
+body.light .text-purple-300, body.light .text-purple-400 { color: #7c3aed !important; }
+body.light .text-indigo-300, body.light .text-indigo-400 { color: #4f46e5 !important; }
+
+/* Fondos y bordes translúcidos blancos → translúcidos negros */
+body.light [class*="bg-white/"]:where(:not([class*="bg-black"]:not(body) *)) { background-color: rgba(0, 0, 0, .04) !important; }
+body.light [class*="border-white/"] { border-color: rgba(0, 0, 0, .1) !important; }
+body.light .divide-white\/5 > * + *, body.light .divide-white\/10 > * + * { border-color: rgba(0, 0, 0, .08) !important; }
+body.light .bg-slate-800, body.light .bg-slate-900, body.light .bg-gray-800, body.light .bg-gray-900,
+body.light .bg-\[\#111\], body.light .bg-\[\#111111\], body.light .bg-\[\#0a0a0a\], body.light .bg-\[\#1a1a1a\],
+body.light .bg-\[\#050505\], body.light .bg-\[\#080808\], body.light .bg-\[\#0b0b0b\], body.light .bg-\[\#0c0c0c\],
+body.light [class*="bg-[#0c0c0c]/"] {
+    background-color: #ffffff !important;
+}
+body.light .bg-\[\#050505\] { background-color: #f7f7f8 !important; }
+body.light #chat-messages-container .msg-bubble-in { background: #ececef; color: #111111; }
+
+/* "Islas oscuras": tarjetas de juegos con portada e insignias sobre imágenes.
+   Se quedan oscuras también en modo claro, así que conservan su texto claro. */
+body.light .bg-\[\#0f0f0f\] .text-white, body.light .bg-\[\#0f0f0f\].text-white,
+body.light [class*="bg-black/"]:not(body).text-white, body.light [class*="bg-black/"]:not(body) .text-white { color: #ffffff !important; }
+body.light .bg-\[\#0f0f0f\] .text-gray-300, body.light [class*="bg-black/"]:not(body) .text-gray-300 { color: #d1d5db !important; }
+body.light .bg-\[\#0f0f0f\] .text-gray-400, body.light [class*="bg-black/"]:not(body) .text-gray-400 { color: #9ca3af !important; }
+body.light .bg-\[\#0f0f0f\] .text-gray-500, body.light [class*="bg-black/"]:not(body) .text-gray-500 { color: #8b919c !important; }
+body.light .bg-\[\#0f0f0f\] .text-amber-400, body.light [class*="bg-black/"]:not(body) .text-amber-400,
+body.light .bg-\[\#0f0f0f\] .text-yellow-400, body.light [class*="bg-black/"]:not(body) .text-yellow-400 { color: #fbbf24 !important; }
+body.light .bg-\[\#0f0f0f\] .text-primary, body.light [class*="bg-black/"]:not(body) .text-primary { color: #C8A2FF !important; }
+body.light .bg-\[\#0f0f0f\] [class*="border-white/"] { border-color: rgba(255, 255, 255, .08) !important; }
+body.light .bg-\[\#0f0f0f\] [class*="bg-white/"] { background-color: rgba(255, 255, 255, .06) !important; }
+
+/* Texto blanco sobre lila: en modo claro, negro (se lee mucho mejor) */
+body.light .bg-primary.text-white { color: #111111 !important; }
+
+/* Campos de texto: siempre legibles */
+body.light input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+body.light textarea,
+body.light select {
+    color: #111111 !important;
+}
+body.light input[readonly] { color: #4b5563 !important; }
+body.light input::placeholder, body.light textarea::placeholder { color: rgba(0, 0, 0, .4) !important; }
+
+/* Header: siempre claro (algunas páginas lo traían negro de fábrica) */
+body.light nav#main-nav,
+body.light nav#main-nav.nav-scrolled {
+    background: rgba(245, 245, 245, .92) !important;
+    border-color: rgba(0, 0, 0, .08) !important;
+}
+body.light nav#main-nav .logo { color: #8B5CF6 !important; }
+
+/* Footer claro */
+body.light footer { background: #ececec !important; border-color: rgba(0, 0, 0, .08) !important; }
+body.light footer .text-gray-600 { color: #4b5563 !important; }
+
+/* Dashboard (estilos propios de la página) */
+body.light .section-title { color: #111111 !important; }
+body.light .dash-card, body.light .stat-card {
+    background: #ffffff !important;
+    border-color: rgba(0, 0, 0, .08) !important;
+}
+
+/* Buscador global */
+body.light .gs-kbd { color: #4b5563; border-color: rgba(0, 0, 0, .2); }
+body.light .gs-item-sub, body.light .gs-msg, body.light .gs-foot { color: #4b5563; }
+body.light .gs-acc-head { color: #4b5563; }
+body.light .gs-acc-count { background: rgba(124, 58, 237, .1); }
+
+/* Panel de administración */
+body.light .admin-card { background: #ffffff; border-color: rgba(0, 0, 0, .08); }
+body.light .admin-tab { color: #4b5563; }
+body.light .admin-tab:hover { color: #111; background: rgba(0, 0, 0, .05); }
+body.light .admin-tab.active { color: #000; }
+body.light .adm-input { background: #fff; border-color: rgba(0, 0, 0, .15); color: #111; }
+body.light .act-btn { background: rgba(0, 0, 0, .05); color: #1f2937; }
+body.light .act-btn:hover { background: rgba(0, 0, 0, .1); }
+body.light .act-btn.danger { background: rgba(220, 38, 38, .08); color: #b91c1c; }
+body.light .role-user { background: rgba(0, 0, 0, .06); color: #374151; }
+body.light .role-streamer { background: rgba(220, 38, 38, .1); color: #b91c1c; }
+body.light .role-moderator { background: rgba(37, 99, 235, .1); color: #1d4ed8; }
+body.light .role-superadmin { background: rgba(124, 58, 237, .12); color: #6d28d9; }
+body.light dialog.admin-card { color: #111; }
+
+/* Insignia 𝒱: sobre blanco el amarillo necesita un borde para verse */
+body.light .sv-badge { filter: drop-shadow(0 0 .05em rgba(120, 80, 0, .9)) drop-shadow(0 0 .12em rgba(255, 190, 0, .5)); }
+
+/* Configuración → Fondo del Perfil: sin imagen elegida, no oscurecer el recuadro */
+body.light :has(> #cfg-banner-preview-img.hidden) > #cfg-banner-preview-overlay { background: transparent !important; }
+body.light :has(> #cfg-banner-preview-img.hidden) { background-color: #eceef1 !important; }
+body.light #cfg-banner-preview-placeholder { color: #4b5563 !important; }
+
+/* Modo oscuro: campos con fondo gris claro fijo (bg-gray-50/100) → fondo oscuro,
+   si no, su texto claro queda blanco sobre blanco (p. ej. "nombre actual" en Configuración) */
+body:not(.light) input.bg-gray-100, body:not(.light) input.bg-gray-50,
+body:not(.light) textarea.bg-gray-100, body:not(.light) textarea.bg-gray-50 {
+    background-color: rgba(255, 255, 255, .06) !important;
+    border-color: rgba(255, 255, 255, .12) !important;
+}
+body:not(.light) input[readonly] { color: #a1a1aa !important; }
+
+/* Modo oscuro: las clases dark:… de Tailwind no se activan en este proyecto
+   (necesitarían <html class="dark">); aquí se respeta lo que pedían */
+body:not(.light) [class*="dark:text-white"] { color: #ffffff !important; }
+body:not(.light) [class*="dark:text-gray-300"] { color: #d1d5db !important; }
+body:not(.light) [class*="dark:text-gray-400"] { color: #9ca3af !important; }
+body:not(.light) footer .text-gray-600 { color: #71717a !important; }
+body:not(.light) .text-white\/20 { color: rgba(255, 255, 255, .45) !important; }
+body:not(.light) .settings-card .bg-gray-100:not(input), body:not(.light) .settings-card .bg-gray-200 {
+    background-color: rgba(255, 255, 255, .06) !important;
+}
+/* Letra blanca sobre lila no se lee en ningún modo: negra */
+.bg-primary.text-white { color: #111111 !important; }
+/* Campos de formulario que pedían fondo oscuro con dark:bg-slate-… */
+body:not(.light) :is(select, input, textarea)[class*="dark:bg-slate-"] { background-color: #18181b !important; border-color: rgba(255, 255, 255, .14) !important; }
+
+/* ===================== BARRA INFERIOR (móvil) ===================== */
+#bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    align-items: stretch;
+    background: rgba(12, 10, 16, 0.82);
+    backdrop-filter: blur(22px) saturate(1.3);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    border-top: 1px solid rgba(200, 162, 255, 0.18);
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -8px 30px -12px rgba(168, 85, 247, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body.light #bottom-nav {
+    background: rgba(248, 246, 252, 0.9);
+    border-top-color: rgba(109, 40, 217, 0.18);
+    box-shadow: 0 -8px 30px -14px rgba(109, 40, 217, 0.3);
+}
+.bn-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 9px 2px 7px;
+    color: #8b8494;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    position: relative;
+    transition: color 0.2s;
+}
+.bn-item svg { width: 22px; height: 22px; }
+.bn-item.is-active { color: var(--primary-ink); }
+.bn-item.is-active svg { filter: drop-shadow(0 0 6px rgba(200, 162, 255, 0.6)); }
+.bn-item.is-active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: var(--primary-ink);
+    box-shadow: 0 0 10px 1px rgba(200, 162, 255, 0.7);
+}
+.bn-item:active { background: rgba(200, 162, 255, 0.08); }
+
+/* En móvil: dejar espacio para que la barra no tape el contenido y ocultar el ☰ */
+@media (max-width: 767px) {
+    body.has-bottom-nav { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+    body.has-bottom-nav #mobile-menu-btn { display: none !important; }
+}
+@media (min-width: 768px) {
+    #bottom-nav { display: none !important; }
+}
+
+/* ===================== CABECERA COMPACTA (móvil) ===================== */
+@media (max-width: 767px) {
+    #main-nav > div { padding: 0.9rem 1rem; }
+    #main-nav .logo { font-size: 1.85rem; }
+    #main-nav #site-logo { width: 2rem; height: 2rem; }
+    #nav-menu { gap: 0.6rem; }
+    #nav-menu .btn-primary { padding: 0.5rem 0.9rem; font-size: 0.9rem; }
+}

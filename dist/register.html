@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>re:gaming - Registro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#C8A2FF',
+                        'primary-dark': '#A575EB',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="bubbles.css">
+</head>
+
+<body class="min-h-screen bg-black">
+    <div id="bubbles-container"></div>
+
+    <div class="min-h-screen flex items-center justify-center px-6 py-12">
+        <div class="max-w-md w-full">
+            <div class="text-center mb-10">
+                <a href="index.html" class="logo text-5xl" data-text="Re:gaming">Re:gaming</a>
+                <p class="text-gray-600 dark:text-gray-400 mt-3">Únete a la comunidad</p>
+            </div>
+
+            <div class="card p-10 shadow-xl">
+                <form id="registerForm">
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-2">Nombre de Usuario</label>
+                        <input type="text" id="reg-username"
+                            class="w-full px-4 py-3 rounded-2xl border border-gray-300 dark:border-slate-600 bg-transparent focus:outline-none focus:border-amber-500"
+                            maxlength="20" autocomplete="off" required>
+                        <p id="username-error" class="hidden mt-2 text-sm text-red-400 flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+                            </svg>
+                            <span id="username-error-text"></span>
+                        </p>
+                        <p class="mt-1.5 text-xs text-gray-500">3–20 caracteres. Solo letras, números, <code class="text-primary">-</code> <code class="text-primary">_</code> <code class="text-primary">.</code></p>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-2">Email</label>
+                        <input type="email" id="reg-email"
+                            class="w-full px-4 py-3 rounded-2xl border border-gray-300 dark:border-slate-600 bg-transparent focus:outline-none focus:border-amber-500"
+                            autocomplete="email" required>
+                        <p id="email-error" class="hidden mt-2 text-sm text-red-400 flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+                            </svg>
+                            <span id="email-error-text"></span>
+                        </p>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-2">Contraseña</label>
+
+                        <!-- Input con toggle de visibilidad -->
+                        <div class="relative">
+                            <input type="password" id="reg-password"
+                                class="w-full px-4 py-3 pr-12 rounded-2xl border border-gray-300 dark:border-slate-600 bg-transparent focus:outline-none focus:border-primary transition-colors"
+                                maxlength="64" autocomplete="new-password" required>
+                            <button type="button" id="toggle-password"
+                                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors p-1"
+                                aria-label="Mostrar/ocultar contraseña" tabindex="-1">
+                                <!-- ojo abierto (visible cuando type=password) -->
+                                <svg id="eye-open" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <!-- ojo tachado (visible cuando type=text) -->
+                                <svg id="eye-closed" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.477 10.477A3 3 0 0013.5 13.5M6.228 6.228A10.45 10.45 0 002.458 12C3.732 16.057 7.523 19 12 19c1.98 0 3.817-.592 5.343-1.608M9.878 9.878A3 3 0 0014.12 14.12M17.772 17.772A10.45 10.45 0 0021.542 12C20.268 7.943 16.477 5 12 5c-1.006 0-1.978.15-2.899.43"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Checklist de requisitos (aparece al escribir) -->
+                        <ul id="password-rules" class="hidden mt-3 space-y-1.5 text-xs">
+                            <li id="rule-length"   class="rule flex items-center gap-2 text-gray-400"><span class="rule-icon">○</span> 8–64 caracteres</li>
+                            <li id="rule-upper"    class="rule flex items-center gap-2 text-gray-400"><span class="rule-icon">○</span> Al menos una mayúscula</li>
+                            <li id="rule-lower"    class="rule flex items-center gap-2 text-gray-400"><span class="rule-icon">○</span> Al menos una minúscula</li>
+                            <li id="rule-number"   class="rule flex items-center gap-2 text-gray-400"><span class="rule-icon">○</span> Al menos un número</li>
+                            <li id="rule-special"  class="rule flex items-center gap-2 text-gray-400"><span class="rule-icon">○</span> Al menos un carácter especial (!@#$…)</li>
+                        </ul>
+
+                        <!-- Error final (solo al hacer submit con contraseña inválida) -->
+                        <p id="password-error" class="hidden mt-2 text-sm text-red-400 flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+                            </svg>
+                            <span id="password-error-text"></span>
+                        </p>
+                    </div>
+
+                    <div class="mb-8">
+                        <label class="block text-sm font-medium mb-2">Confirmar Contraseña</label>
+                        <div class="relative">
+                            <input type="password" id="reg-password-confirm"
+                                class="w-full px-4 py-3 pr-12 rounded-2xl border border-gray-300 dark:border-slate-600 bg-transparent focus:outline-none focus:border-primary transition-colors"
+                                maxlength="64" autocomplete="new-password" required>
+                            <button type="button" id="toggle-password-confirm"
+                                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors p-1"
+                                aria-label="Mostrar/ocultar confirmación" tabindex="-1">
+                                <svg id="eye-open-confirm" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <svg id="eye-closed-confirm" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.477 10.477A3 3 0 0013.5 13.5M6.228 6.228A10.45 10.45 0 002.458 12C3.732 16.057 7.523 19 12 19c1.98 0 3.817-.592 5.343-1.608M9.878 9.878A3 3 0 0014.12 14.12M17.772 17.772A10.45 10.45 0 0021.542 12C20.268 7.943 16.477 5 12 5c-1.006 0-1.978.15-2.899.43"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p id="confirm-error" class="hidden mt-2 text-sm text-red-400 flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+                            </svg>
+                            <span id="confirm-error-text"></span>
+                        </p>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="btn-primary w-full py-4 text-lg font-semibold">
+                        Crear Cuenta
+                    </button>
+                </form>
+
+                <div class="text-center mt-6">
+                    <a href="login.html" class="text-amber-600 hover:underline">
+                        ¿Ya tienes cuenta? Inicia sesión
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script src="modal.js"></script>
+    <script src="auth.js"></script>
+</body>
+
+</html>
