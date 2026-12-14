@@ -446,6 +446,43 @@ function toggleDarkMode() {
     localStorage.setItem('lightMode', document.body.classList.contains('light'));
 }
 
+// ── Color del tema ("re:gaming is …") ────────────────────────────────────────
+// Paleta de variaciones. Cada entrada define el tono base y uno más oscuro
+// (para hover y para el texto en modo claro). Los valores son canales "R G B".
+window.THEME_COLORS = [
+    { id: 'lila',      name: 'lila',      rgb: '200 162 255', dark: '165 117 235' },
+    { id: 'azul',      name: 'azul',      rgb: '96 165 250',  dark: '37 99 235'   },
+    { id: 'cielo',     name: 'cielo',     rgb: '56 189 248',  dark: '2 132 199'   },
+    { id: 'cian',      name: 'cian',      rgb: '34 211 238',  dark: '8 145 178'   },
+    { id: 'esmeralda', name: 'esmeralda', rgb: '52 211 153',  dark: '5 150 105'   },
+    { id: 'lima',      name: 'lima',      rgb: '163 230 53',  dark: '101 163 13'  },
+    { id: 'ambar',     name: 'ámbar',     rgb: '251 191 36',  dark: '217 119 6'   },
+    { id: 'naranja',   name: 'naranja',   rgb: '251 146 60',  dark: '234 88 12'   },
+    { id: 'rojo',      name: 'rojo',      rgb: '248 113 113', dark: '220 38 38'   },
+    { id: 'rosa',      name: 'rosa',      rgb: '244 114 182', dark: '219 39 119'  },
+    { id: 'fucsia',    name: 'fucsia',    rgb: '232 121 249', dark: '192 38 211'  },
+    { id: 'turquesa',  name: 'turquesa',  rgb: '45 212 191',  dark: '13 148 136'  },
+];
+
+window.getThemeColor = function () {
+    const id = localStorage.getItem('themeColor') || 'lila';
+    return window.THEME_COLORS.find(c => c.id === id) || window.THEME_COLORS[0];
+};
+
+// Aplica un color del tema a toda la web y lo recuerda.
+window.applyThemeColor = function (id, persist = true) {
+    const c = window.THEME_COLORS.find(x => x.id === id) || window.THEME_COLORS[0];
+    const root = document.documentElement;
+    root.style.setProperty('--primary-rgb', c.rgb);
+    root.style.setProperty('--primary-dark-rgb', c.dark);
+    if (persist) localStorage.setItem('themeColor', c.id);
+    document.dispatchEvent(new CustomEvent('themecolorchange', { detail: c }));
+    return c;
+};
+
+// Aplicar el color guardado de inmediato (este script corre al final del body).
+window.applyThemeColor(localStorage.getItem('themeColor') || 'lila', false);
+
 // Moderadores y superadmin ven el enlace al panel (el servidor igual verifica el rol)
 function isStaffRole() {
     const role = localStorage.getItem('role');

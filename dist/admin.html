@@ -13,8 +13,8 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#C8A2FF',
-                        'primary-dark': '#A575EB',
+                        primary: 'rgb(var(--primary-rgb) / <alpha-value>)',
+                        'primary-dark': 'rgb(var(--primary-dark-rgb) / <alpha-value>)',
                     }
                 }
             }
@@ -31,7 +31,7 @@
         .role-user { background: rgba(255,255,255,.08); color: #d1d5db; }
         .role-streamer { background: rgba(239,68,68,.15); color: #fca5a5; }
         .role-moderator { background: rgba(59,130,246,.15); color: #93c5fd; }
-        .role-superadmin { background: rgba(200,162,255,.18); color: var(--primary-ink); }
+        .role-superadmin { background: rgb(var(--primary-rgb)/.18); color: var(--primary-ink); }
         .act-btn { font-size: .8rem; font-weight: 600; padding: .4rem .75rem; border-radius: .7rem; background: rgba(255,255,255,.06); color: #e5e7eb; transition: background .2s; }
         .act-btn:hover { background: rgba(255,255,255,.12); }
         .act-btn.danger { background: rgba(239,68,68,.12); color: #fca5a5; }
@@ -179,7 +179,7 @@
                 </select>
             </label>
             <label class="flex items-start gap-3 text-sm text-gray-300 cursor-pointer">
-                <input id="cu-verify" type="checkbox" class="mt-1 accent-[#C8A2FF]">
+                <input id="cu-verify" type="checkbox" class="mt-1 accent-primary">
                 <span>Enviar correo de verificación<br><span class="text-xs text-gray-500">Si no lo marcas, la cuenta queda verificada y lista para usar.</span></span>
             </label>
             <p id="cu-error" class="text-sm text-red-300 hidden"></p>
