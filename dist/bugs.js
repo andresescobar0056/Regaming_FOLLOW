@@ -6,10 +6,30 @@
         ['00100000100', '00010001000', '00111111100', '01121112110', '11111111111', '10111111101', '10100000101', '00011011000'],
         ['00100000100', '10010001001', '10111111101', '11121112111', '11111111111', '01111111110', '00100000100', '01000000010'],
     ];
-    const COLORS = ['#C8A2FF', '#A575EB', '#8B5CF6', '#E9D5FF'];
-    const SPARKS = ['#C8A2FF', '#F0ABFC', '#FFFFFF', '#A78BFA', '#FDE68A'];
+    // Los colores siguen el tema de la web (variables --primary-rgb / --primary-dark-rgb).
+    // Si cambia el color desde Configuracion, se recalculan al vuelo.
+    let COLORS = ['#C8A2FF', '#A575EB', '#8B5CF6', '#E9D5FF'];
+    let SPARKS = ['#C8A2FF', '#F0ABFC', '#FFFFFF', '#A78BFA', '#FDE68A'];
+
+    function readRgb(name, fallback) {
+        const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        const m = v.match(/(\d+)\D+(\d+)\D+(\d+)/);
+        return m ? [+m[1], +m[2], +m[3]] : fallback;
+    }
+    // Mezcla un color [r,g,b] con blanco (t=0 original, t=1 blanco) -> string css
+    const tint = (c, t) => `rgb(${c.map(n => Math.round(n + (255 - n) * t)).join(',')})`;
+
+    function refreshColors() {
+        const base = readRgb('--primary-rgb', [200, 162, 255]);
+        const dark = readRgb('--primary-dark-rgb', [165, 117, 235]);
+        COLORS = [tint(base, 0), tint(dark, 0), tint(base, 0.25), tint(base, 0.6)];
+        SPARKS = [tint(base, 0), tint(base, 0.5), '#FFFFFF', tint(dark, 0.2), tint(base, 0.75)];
+        // Re-colorear los bichos ya existentes conservando su patron
+        for (let i = 0; i < bugs.length; i++) bugs[i].color = COLORS[i % COLORS.length];
+    }
 
     let canvas, ctx, bugs = [], parts = [], raf = null, running = false, lastFrame = 0;
+    document.addEventListener('themecolorchange', () => { if (running) refreshColors(); });
     const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const isMobile = () => window.innerWidth < 768;
@@ -119,6 +139,7 @@
             host.appendChild(canvas);
             ctx = canvas.getContext('2d');
             resize();
+            refreshColors();
             const total = isMobile() ? 4 : 8;
             bugs = Array.from({ length: total }, (_, i) => makeBug(i));
             parts = [];

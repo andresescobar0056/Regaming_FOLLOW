@@ -182,9 +182,17 @@ window.positiveReviewsHtml = function (game) {
 window.defaultAvatar = function (name) {
     const initial = String(name || '').trim().charAt(0).toUpperCase() || 'U';
     const safe = window.escapeHtml(initial);
+    // Colores tomados del tema actual (variables --primary-rgb / --primary-dark-rgb).
+    const rgb = n => {
+        const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+        const m = v.match(/(\d+)\D+(\d+)\D+(\d+)/);
+        return m ? `rgb(${m[1]},${m[2]},${m[3]})` : null;
+    };
+    const c1 = rgb('--primary-rgb') || '#C8A2FF';
+    const c2 = rgb('--primary-dark-rgb') || '#8B5CF6';
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150">` +
         `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
-        `<stop offset="0" stop-color="#C8A2FF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>` +
+        `<stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>` +
         `<rect width="150" height="150" fill="url(#g)"/>` +
         `<text x="75" y="75" dy=".35em" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="72" font-weight="700" fill="#000">${safe}</text>` +
         `</svg>`;
