@@ -992,7 +992,7 @@ function updateNotificationUI(notifications) {
                         <div class="flex gap-2 mt-1" id="notif-actions-${n.id}">
                             <button onclick="friendNotif_accept(event, ${n.id}, ${jsArg(n.reference_id)}, ${n.sender_id})"
                                 class="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold
-                                       bg-[#C8A2FF] text-black hover:bg-[#A575EB]
+                                       bg-primary text-black hover:bg-primary-dark
                                        transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5">
                                 <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
@@ -1445,7 +1445,7 @@ window.updateAddButtonsState = function() {
         if (gameInList) {
             icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />';
             icon.classList.add('text-green-400', 'scale-125');
-            btn.className = "w-10 h-10 rounded-full bg-primary/10 border-2 border-primary text-green-400 flex items-center justify-center transition-all duration-300 shadow-[0_0_15px_rgba(167,139,250,0.5)] cursor-pointer hover:bg-red-500/20 hover:text-red-500 hover:border-red-500";
+            btn.className = "w-10 h-10 rounded-full bg-primary/10 border-2 border-primary text-green-400 flex items-center justify-center transition-all duration-300 shadow-[0_0_15px_rgb(var(--primary-rgb) / 0.5)] cursor-pointer hover:bg-red-500/20 hover:text-red-500 hover:border-red-500";
             btn.title = "Eliminar de mi lista";
             btn.setAttribute('onclick', `event.stopPropagation(); removeFromMyList(${JSON.stringify(String(id))})`);
         } else {
@@ -1528,7 +1528,7 @@ function createGameModal() {
     overlay.className = 'fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300';
     
     overlay.innerHTML = `
-        <div id="game-modal-content" class="relative w-full max-w-4xl max-h-[90vh] overflow-hidden bg-[#0a0a0a] text-white rounded-3xl border border-white/10 shadow-[0_0_50px_rgba(200,162,255,0.25)] scale-95 translate-y-4 transition-all duration-300 flex flex-col mx-4 animate-fadeIn">
+        <div id="game-modal-content" class="relative w-full max-w-4xl max-h-[90vh] overflow-hidden bg-[#0a0a0a] text-white rounded-3xl border border-white/10 shadow-[0_0_50px_rgb(var(--primary-rgb) / 0.25)] scale-95 translate-y-4 transition-all duration-300 flex flex-col mx-4 animate-fadeIn">
             <!-- Banner superior / Cabecera -->
             <div class="relative w-full h-[220px] md:h-[300px] overflow-hidden flex-shrink-0">
                 <img id="modal-banner-img" src="" alt="Banner" class="w-full h-full object-cover">

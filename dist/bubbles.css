@@ -1,8 +1,8 @@
 /* bubbles.css */
 :root {
-    --bubble-lilac: #C8A2FF;
+    --bubble-lilac: rgb(var(--primary-rgb));
     --bubble-dynamic: #111111;
-    --bubble-glow: rgba(200, 162, 255, 0.6);
+    --bubble-glow: rgb(var(--primary-rgb) / 0.6);
 }
 
 body.dark {
