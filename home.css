@@ -19,10 +19,10 @@
 }
 
 body.light {
-    --h-accent-ink: #6D28D9;
+    --h-accent-ink: rgb(var(--primary-dark-rgb));
     --h-ink: #16121D;
     --h-muted: #5E566B;
-    --h-line: rgba(109, 40, 217, 0.18);
+    --h-line: rgb(var(--primary-dark-rgb) / 0.18);
     --h-panel: #FFFFFF;
     --h-panel-2: #F3EEFB;
     --h-hot: #D4145A;
@@ -247,7 +247,16 @@ body.light .start-menu a {
     letter-spacing: 0.2em;
     color: #9C94AB;
     background:
-        repeating-linear-gradient(90deg, #111 0 12%, #1d1a24 12% 24%, #2a2433 24% 36%, #3a2f4d 36% 48%, #533c7a 48% 60%, #8a63c9 60% 72%, rgb(var(--primary-rgb)) 72% 84%, #e6d5ff 84% 100%);
+        linear-gradient(90deg,
+            #111 0 12%,
+            rgb(var(--primary-rgb) / 0.18) 12% 24%,
+            rgb(var(--primary-rgb) / 0.32) 24% 36%,
+            rgb(var(--primary-rgb) / 0.48) 36% 48%,
+            rgb(var(--primary-rgb) / 0.64) 48% 60%,
+            rgb(var(--primary-rgb) / 0.82) 60% 72%,
+            rgb(var(--primary-rgb)) 72% 84%,
+            rgb(255 255 255 / 0.92) 84% 100%),
+        #050407;
 }
 .crt__nosignal span {
     background: rgba(0, 0, 0, 0.8);
@@ -412,7 +421,7 @@ body.light .start-menu a {
     text-decoration: none;
     transition: transform 0.2s, background 0.2s;
 }
-.catalog-controls .see-all:hover { background: #B88AF8; transform: translateX(2px); }
+.catalog-controls .see-all:hover { background: rgb(var(--primary-rgb) / 0.75); transform: translateX(2px); }
 .catalog-controls .see-all:focus-visible { outline: 2px solid var(--h-ink); outline-offset: 2px; }
 
 /* ───────── Destacado ───────── */
