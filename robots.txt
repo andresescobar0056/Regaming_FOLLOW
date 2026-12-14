@@ -1,0 +1,17 @@
+# robots.txt — Re:gaming
+User-agent: *
+Allow: /
+
+# Páginas privadas / de aplicación: no indexar
+Disallow: /dashboard.html
+Disallow: /configuracion.html
+Disallow: /mensajes.html
+Disallow: /admin.html
+Disallow: /profile.html
+Disallow: /login.html
+Disallow: /register.html
+Disallow: /verify-email.html
+Disallow: /api/
+Disallow: /uploads/
+
+Sitemap: https://regaming-follow.andresescobarcorrea2.workers.dev/sitemap.xml

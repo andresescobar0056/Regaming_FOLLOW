@@ -20,4 +20,7 @@ done
 # Imágenes y assets
 cp ./*.png ./*.jpg ./*.jpeg ./*.svg ./*.ico dist/ 2>/dev/null || true
 
+# SEO: robots, sitemap y manifest
+cp ./robots.txt ./sitemap.xml ./site.webmanifest dist/ 2>/dev/null || true
+
 echo "dist/ listo con el frontend."

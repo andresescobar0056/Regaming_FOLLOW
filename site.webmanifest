@@ -1,0 +1,16 @@
+{
+  "name": "Re:gaming",
+  "short_name": "Re:gaming",
+  "description": "Todo tu mundo gamer en un solo lugar: catálogo de juegos con precios, rankings, clips y comunidad.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    {
+      "src": "/image re copia.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
