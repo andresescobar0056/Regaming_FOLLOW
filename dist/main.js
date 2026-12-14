@@ -477,12 +477,28 @@ window.getThemeColor = function () {
     return window.THEME_COLORS.find(c => c.id === id) || window.THEME_COLORS[0];
 };
 
+// Tono (0-360) de un color "r g b" para recolorear el logo PNG con hue-rotate.
+function rgbHue(str) {
+    const [r, g, b] = str.trim().split(/\s+/).map(n => +n / 255);
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    if (d === 0) return 0;
+    let h;
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+    return h < 0 ? h + 360 : h;
+}
+const LOGO_BASE_HUE = rgbHue('200 162 255'); // morado original del PNG (~264)
+
 // Aplica un color del tema a toda la web y lo recuerda.
 window.applyThemeColor = function (id, persist = true) {
     const c = window.THEME_COLORS.find(x => x.id === id) || window.THEME_COLORS[0];
     const root = document.documentElement;
     root.style.setProperty('--primary-rgb', c.rgb);
     root.style.setProperty('--primary-dark-rgb', c.dark);
+    // Gira el tono del logo PNG hacia el color elegido (grises casi no cambian)
+    root.style.setProperty('--logo-hue', (rgbHue(c.rgb) - LOGO_BASE_HUE).toFixed(1) + 'deg');
     if (persist) localStorage.setItem('themeColor', c.id);
     document.dispatchEvent(new CustomEvent('themecolorchange', { detail: c }));
     return c;

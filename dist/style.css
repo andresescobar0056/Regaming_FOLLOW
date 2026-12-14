@@ -53,6 +53,12 @@ body.light {
     text-decoration: none;
 }
 
+/* El logo PNG sigue el tema girando su tono hacia el color elegido */
+#site-logo {
+    filter: hue-rotate(var(--logo-hue, 0deg));
+    transition: filter 0.3s ease;
+}
+
 .logo::before,
 .logo::after {
     content: attr(data-text);
